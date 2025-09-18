@@ -1,0 +1,30 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{.Release.Namespace}}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: limits
+    app.kubernetes.io/part-of: deh
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+{{- if (eq .Values.tls.enabled true) }}
+  - name: https
+    protocol: TCP
+    port: {{ .Values.ports.https }}
+    targetPort: {{ .Values.ports.https }}
+{{- end }}
+  - name: http
+    protocol: TCP
+    port: {{ .Values.ports.http }}
+    targetPort: {{ .Values.ports.http }}
+{{- end -}}

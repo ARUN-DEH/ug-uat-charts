@@ -1,0 +1,76 @@
+<HIFConfig>
+	<implementationConfigList>
+		<implementationConfig>
+			<hostConfigList>
+				<hostConfig hostName="Arcot2FA">
+					<routeConfigList>
+						<routeConfig routeName="StubbedArcot" isDefault="Y">
+							<propertyConfig>
+								<properties>
+									<property name="RequestPath" value="$STUBBED_REQUESTPATH$" />
+									<property name="ResponsePath" value="$STUBBED_RESPONSEPATH$" />
+									<property name="XSDPath" value="$STUBBED_XSDPATH$" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+				</hostConfig>
+
+				<hostConfig hostName="FI">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP" isDefault="Y">
+							<propertyConfig>
+								<properties>
+									<property name="URL" value="$FI_URL$" />
+									<property name="SERVICE_REQUEST_VERSION" value="$FI_SERVICE_REQUEST_VERSION$" />
+									<property name="REQUEST_TIMEOUT" value="$FI_REQUEST_TIMEOUT$" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+
+						<routeConfig routeName="StubbedFI">
+							<propertyConfig>
+								<properties>
+									<property name="RequestPath" value="$STUBBED_REQUESTPATH$" />
+									<property name="ResponsePath" value="$STUBBED_RESPONSEPATH$" />
+									<property name="XSDPath" value="$STUBBED_XSDPATH$" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+
+					</routeConfigList>
+				</hostConfig>
+
+				<hostConfig hostName="WAUSAU_Host">
+					<routeConfigList>
+						<routeConfig routeName="StubbedWAUSAU" isDefault="Y">
+							<propertyConfig>
+								<properties>
+									<property name="RequestPath" value="$STUBBED_REQUESTPATH$" />
+									<property name="ResponsePath" value="$STUBBED_RESPONSEPATH$" />
+									<property name="XSDPath" value="$STUBBED_XSDPATH$" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+				</hostConfig>
+
+				<hostConfig hostName="PAYVERIS_Host">
+					<routeConfigList>
+						<routeConfig routeName="StubbedPAYVERIS" isDefault="Y">
+							<propertyConfig>
+								<properties>
+									<property name="RequestPath" value="$STUBBED_REQUESTPATH$" />
+									<property name="ResponsePath" value="$STUBBED_RESPONSEPATH$" />
+									<property name="XSDPath" value="$STUBBED_XSDPATH$" />
+									<property name="SERVICE_REQUEST_VERSION" value="10.2" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+				</hostConfig>
+
+			</hostConfigList>
+		</implementationConfig>
+	</implementationConfigList>
+</HIFConfig>

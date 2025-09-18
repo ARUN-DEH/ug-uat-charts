@@ -1,0 +1,7 @@
+# Copyright (c) 2019 EdgeVerve Systems Limited
+
+apiVersion: v1
+appVersion: "11.15"
+description:  Helm charts for Channel Applications
+name: helm-test
+version: 1.1.0

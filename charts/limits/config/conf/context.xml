@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one or more
+  contributor license agreements.  See the NOTICE file distributed with
+  this work for additional information regarding copyright ownership.
+  The ASF licenses this file to You under the Apache License, Version 2.0
+  (the "License"); you may not use this file except in compliance with
+  the License.  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!-- The contents of this file will be loaded for each web application -->
+<Context>
+
+    <!-- Default set of monitored resources. If one of these changes, the    -->
+    <!-- web application will be reloaded.                                   -->
+    <WatchedResource>WEB-INF/web.xml</WatchedResource>
+    <WatchedResource>WEB-INF/tomcat-web.xml</WatchedResource>
+    <WatchedResource>${catalina.base}/conf/web.xml</WatchedResource>
+
+    <!-- Uncomment this to disable session persistence across Tomcat restarts -->
+    <!--
+    <Manager pathname="" />
+    -->
+<!-- Modify validation query according to database  
+https://tomcat.apache.org/tomcat-9.0-doc/jndi-resources-howto.html
+-->
+	<Resource 
+		name="FEBADS"
+		auth="Container"
+		type="javax.sql.DataSource"
+		factory="com.infosys.feba.framework.commontran.TomcatDataSourceFactory"
+		testWhileIdle="true"
+		testOnBorrow="true"
+		testOnReturn="false"
+		validationQuery="SELECT 1 from dual"
+		validationInterval="30000"
+		timeBetweenEvictionRunsMillis="30000"
+		maxActive="200"		
+		maxTotal="25"
+		minIdle="10"
+		maxWait="10000"
+		initialSize="10"
+		removeAbandonedTimeout="3000"
+		removeAbandoned="true"
+		logAbandoned="false"
+		minEvictableIdleTimeMillis="30000"
+		jmxEnabled="true"
+		username="LIMITSMS"
+		password="AAACHgAAAAdkYXRhS2V5AAAAD21hc3RlclB1YmxpY0tleZLs+Ra1g0AcOnS+NfHcmpqJ6G3KP46JXHsQxqZ0s6aEdclMdI+5ytp8d42TQ4fXOw3pqm0gFj3IuPCXZlbLxnyGfm3vi6NwqVvUlFQKnxFoKNF0aZZF8r39hSDax0YnlbxtUi/Ie9Hz/wGMYx9zlm06h3TSmAQwrid9R7fd8z6C0kkrsclukwCjx/3n6y4iuVOX1jpOzFnLZaMqWhNqF5ZjpSvk2+5KVbsk7Up2L005AKy+RbfcfFlNXYI8Y0dq5r3jl+/s5nn4uuxYL77gjVr2shJ1LEBcfarwHKU2Rj5EY10lZ//QWF6E6u5Wxuqe3ix6esV95iKLfgOcFgerhS+cebDxW4EGnw6yWqeOsjq/9wPfhmphMWKaTerqZqg62qj3eVtlcV87OjZOjsCVpyoq5VBbWCFiy5byW8hfDaHRK9Io0sfSlv1SDvPo1FF6OZp+KvEKWuG+EKStaTw31phA+NM9jSu8QVBJIh0BvVFupI2IvYKITIqtd+rdJLUvO5GrVA3so8Kw3rKVWI9HzM+28izmjTRPjTEady9S5taZpzK0UFOjBv5gKXnYu5QynNw+JyURZaDFUorqMxCa3So5kSfXLq/43SpP4lhD7Ifowoa/dA0YuBbzsOtLAJ/er9cHUML7MEQmZ8KDGV/+bF7LBV4lo1d1vCgI/cC9M4nQAAAADMUHoM2L+OVL+axsw+1ue6mYPl4oQy+VSkfD8RCY8BEjKqRGQLWky2U="
+		driverClassName="oracle.jdbc.driver.OracleDriver"
+		url="jdbc:oracle:thin:@192.168.227.31:1721:KEDEHDB"
+	/>
+</Context>

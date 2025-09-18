@@ -1,0 +1,252 @@
+<HIFConfig>
+	<implementationConfigList>
+		<implementationConfig>
+			<hostConfigList>
+				<hostConfig hostName="INM">
+					<routeConfigList>
+					
+						<routeConfig routeName="JSON_JAVA">
+							<routerClassName>com.inm.ebanking.hif.channel.rest.CustomRESTHTTPHandler</routerClassName>
+                          <propertyConfig>
+                                 <properties>
+                                    <property name="MessageFormat" value="JSON" />
+								<!--	<property name="CONNECT_TIMEOUT" value="30000" />
+										<property name="REQUEST_TIMEOUT" value="30000" />	-->
+									<property name="CONNECT_TIMEOUT" value="15000" />
+									<property name="REQUEST_TIMEOUT" value="15000" />
+									<property name="BASE_URL"		value="https://agsuat.imbank.com:2284" />
+                                 </properties>
+                          </propertyConfig>
+						</routeConfig>
+
+						<routeConfig routeName="JSON_XML">
+							<routerClassName>com.inm.ebanking.hif.channel.rest.CustomRESTHTTPHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat"	    value="JSON" />
+								<!--	<property name="CONNECT_TIMEOUT" value="30000" />
+										<property name="REQUEST_TIMEOUT" value="30000" />	-->
+									<property name="CONNECT_TIMEOUT" value="90000" />
+									<property name="REQUEST_TIMEOUT" value="15000" />
+									<property name="BASE_URL"           value="https://agsuat.imbank.com:2284" />	
+								</properties>
+							</propertyConfig>
+						</routeConfig>						
+
+						<routeConfig routeName="JSON_STUB">
+							<routerClassName>com.inm.ebanking.hif.channel.rest.CustomStubbedRESTHTTPHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="JSON" />
+									<property name="REQUEST_FORMAT" value="text/json" />
+									<property name="Content-Type" value="application/json" />
+									<property name="RequestPath"	value="./stub/request"/>
+									<property name="ResponsePath"	value="./stub/response"/>
+									<property name="XSDPath"	value="./stub/xsd"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+						<routeConfig routeName="JSON_JAVA_STUB_PRELOGIN">
+							<routerClassName>com.inm.ebanking.hif.channel.rest.CustomStubbedJSONHandler</routerClassName>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="JSON_JAVA_STUB" />
+									<property name="REQUEST_FORMAT" value="text/json" />
+									<property name="Content-Type" value="application/json" />
+									<property name="RequestPath"	value="./stub/request"/>
+									<property name="ResponsePath"	value="./stub/response"/>
+									<property name="XSDPath"	value="./stub/xsd"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+
+						<routeConfig routeName="JSON_JAVA_STUB">
+							<routerClassName>com.inm.ebanking.hif.channel.rest.CustomStubbedRESTHTTPHandler</routerClassName>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="JSON_JAVA_STUB" />
+									<property name="REQUEST_FORMAT" value="text/json" />
+									<property name="Content-Type" value="application/json" />
+									<property name="RequestPath"	value="./stub/request"/>
+									<property name="ResponsePath"	value="./stub/response"/>
+									<property name="XSDPath"	value="./stub/xsd"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+
+						<routeConfig routeName="JSON_GOV_STUB">
+						<routerClassName>com.infosys.custom.hif.channel.rest.CustomStubbedRESTHTTPHandler</routerClassName>
+						<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+								<property name="MessageFormat"	    value="JSON" />
+								<property name="REQUEST_FORMAT" value="text/json" />
+								<property name="Content-Type" value="application/json" />
+								<property name="RequestPath"	value="./stub/request"/>
+								<property name="ResponsePath"	value="./stub/response"/>
+								<property name="XSDPath"	value="./stub/xsd"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+							
+ 						<routeConfig routeName="StubbedFI">
+							<routerClassName>com.inm.ebanking.hif.channel.fi.CustomStubbedFICallHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="RequestPath"	value="./stub/request"/>
+									<property name="ResponsePath"	value="./stub/response"/>
+									<property name="XSDPath"	value="./stub/xsd"/>
+									<property name="SERVICE_REQUEST_VERSION" value="10.4"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+
+
+
+						</routeConfigList>
+						
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+
+
+				<hostConfig hostName="ChequeIT">
+					<routeConfigList>
+						<routeConfig routeName="JSON_JAVA">
+							<routerClassName>com.inm.ebanking.hif.channel.rest.CustomChequeITRESTHTTPHandler</routerClassName>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="JSON" />
+									<property name="CONNECT_TIMEOUT" value="30000" />
+									<property name="REQUEST_TIMEOUT" value="30000" />
+									<property name="BASE_URL" value="https://achuat.imbank.ug/ChequeITAPI" />
+                  <!-- <property name="BASE_URL" value="http://achuat.imbank.ug:9060/ChequeITAPI" />   -->                                                                     
+								</properties>
+							</propertyConfig>
+						</routeConfig>		
+						<routeConfig routeName="JSON_XML">
+							<routerClassName>com.inm.ebanking.hif.channel.rest.CustomChequeITRESTHTTPHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat"	    value="JSON" />
+									<property name="REQUEST_FORMAT" value="XML" />
+									<property name="CONNECT_TIMEOUT" 	value="30000" />
+									<property name="REQUEST_TIMEOUT" 	value="30000" />
+									<property name="BASE_URL" 			value="https://achuat.imbank.ug/ChequeITAPI" />
+                  <!-- <property name="BASE_URL" value="http://achuat.imbank.ug:9060/ChequeITAPI" /> -->                                                 
+								</properties>
+							</propertyConfig>
+						</routeConfig>	
+					<routeConfig routeName="StubbedJSON">
+						<routerClassName>com.infosys.custom.hif.channel.rest.StubbedRESTHTTPHandler</routerClassName>
+						<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+						<propertyConfig>
+						<properties>
+						<property name="MessageFormat" value="JSON" />
+						<property name="REQUEST_FORMAT" value="text/json" />
+						<property name="Content-Type" value="application/json" />
+						<property name="RequestPath" value="./stub/request" />
+						<property name="ResponsePath" value="./stub/response" />
+						<property name="CONNECT_TIMEOUT" value="10000" />
+						<property name="READ_TIMEOUT" value="10000" />
+						</properties>
+						</propertyConfig>
+					</routeConfig>				
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000"/>
+						</properties>
+					</propertyConfig>
+	
+				</hostConfig>
+				<hostConfig hostName="SMS_GATEWAY_RW">
+					<routeConfigList>
+					<routeConfig routeName="StubbedAlerts_INM">
+						<routerClassName>com.infosys.fentbase.hif.channel.fi.StubbedFICallHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+								<propertyConfig>
+									<properties>
+										<property name="MessageFormat" value="XML"/>
+										<property name="RequestPath"    value="./stub/request"/>
+										<property name="ResponsePath"    value="./stub/response"/>
+										<property name="XSDPath"    value="./stub/xsd"/>
+										<property name="SERVICE_REQUEST_VERSION" value="10.4"/>
+									</properties>
+								</propertyConfig>
+							</routeConfig>
+							</routeConfigList>
+								<propertyConfig>
+									<properties>
+										<property name="retryCount" value="1" />
+										<property name="TimeOut" value="30000" />
+									</properties>
+								</propertyConfig>
+				</hostConfig>
+				 <hostConfig hostName="EBANKING_EXPOSED_SERVICES">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.XServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="URL"	value="http://deh:9090/deh/XService"/>
+									<property name="State" value="N"/>
+									<property name="USERNAME" value="UG.VIRTUALUSER"/>
+									<property name="ACCESSCODE" value="AAACHgAAAAdkYXRhS2V5AAAAD21hc3RlclB1YmxpY0tleYZjzg+Z3AUkLlnCOOedsUF+klYxkw4jRZPNXD5l6qmpIbBD20WwGsbqDkbsCuarfXeRzuj7CiPu7R55VjkCIvozLsXCDo7gdxaV57V9nLHmka0C6F+/2CrYFIbf+OuPquEQ/bN2KLhC9U3jEAMxS3ChT3JKVz2WOVWq5r/s/Ah8fVrZYDhfzshg5A/fOD5eps5uls5myfMbSUwS+LYI4itR4B/G2LeWv80eNybD2QobWnYfwIfUs/dJUkuoism2inyHlELoUXv/YHIzBtMfSg+TkO0gj/Du0oBivtyoymO9UWW4bpgh2ly9LjQkRtoFbWYdD/JS2RuglZSkujs4BzugZ+57kdIzVxTuCb0sLmMO9KFA6I05jEX6F/1uC3Cxo6pFUQ5FupqN7hj0CHW10qfNrY3N74J/Ysh601VbxGCj2jT10UezuZs/ubESgSyvl5tzwHFB3f0BngOBTQ+PD7lmaHrmYOsuRmILB3WZwM3puHoavRyvZXfLqGGqVFlNsREvK0y/qJwb/8Kej50qXecPW4OQczDMEfRTitu4PanAD5HGb3oo2jUdTe0XaYZladflr88bOb/PH1CqUuX3cwcYekuP4VWrZcm3q7siU3GkCnt0HsLefWyAlW8plhrv7kU13+ufoE2lFocVSf1ktUnhmuVIllQ7UzwcySGCHJieAAAADEwVnyasLs0D5HoP646SNywYNNI10LIPfRdRF3rN3QQkjXo="/>
+								 	<property name="CORPPRINCIPAL" value="UG" />
+									<property name="USERNAME_NODE" value="hd:USER_PRINCIPAL"/>
+									<property name="ACCESSCODE_NODE" value="hd:ACCESS_CODE"/>
+									<property name="CORPPRINCIPAL_NODE" value="hd:CORP_PRINCIPAL"/>
+									<property name="APP_SERVER_JSESSION_VARIABLE" value=";jsessionid="/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig> 
+				
+				<hostConfig hostName="CTS_PAYMENT">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP">
+								<routerClassName>com.inm.ebanking.hif.channel.CustomJAXWSWebServiceHandler</routerClassName>
+								<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+						<propertyConfig>
+						<properties>
+							<property name="DESTINATION" 	value="CTS_PAYMENT"/>
+							<property name="MessageFormat" 	value="XML"/>
+							<property name="SOAP_VERSION" 	value="1.2"/>
+						</properties>
+						</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+				<propertyConfig>
+					<properties>
+						<property name="retryCount" value="1" />
+						<property name="TimeOut" value="30000" />
+					</properties>
+				</propertyConfig>
+			</hostConfig>
+
+			</hostConfigList>
+		</implementationConfig>
+	</implementationConfigList>
+</HIFConfig>
+               
+        

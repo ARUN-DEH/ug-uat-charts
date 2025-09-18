@@ -1,0 +1,70 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ .Values.name }}-ds
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: fluent-bit
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.name }}
+      app.kubernetes.io/component: fluent-bit    
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:        
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/fluent-bit-configmap.yaml") . | sha256sum }}
+      labels:
+        app.kubernetes.io/name: {{ .Values.name }}
+        app.kubernetes.io/component: fluent-bit
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      imagePullSecrets:
+      - name: {{ .Release.Name}}-regcred
+      containers:
+      - name: fluent-bit
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        env:
+{{- if .Values.env }}
+{{- tpl (toYaml .Values.env) . | nindent 8 -}}
+{{- end }}
+{{- if .Values.global}}
+{{- tpl (toYaml .Values.global.env) . | nindent 8 }}
+{{- end }}
+        ports:
+          - containerPort: 2020
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+        - name: varlog
+          mountPath: /var/log
+          readOnly: true
+        - name: varlibdockercontainers
+          mountPath: {{ .Values.dockerInstalledPath }}
+          readOnly: true
+        - name: fluent-bit-config
+          mountPath: /fluent-bit/etc/
+      terminationGracePeriodSeconds: 10
+      volumes:
+      - name: varlog
+        hostPath:
+          path: /var/log
+      - name: varlibdockercontainers
+        hostPath:
+          path: {{ .Values.dockerInstalledPath }}
+      - name: fluent-bit-config
+        configMap:
+          name: {{ .Values.name }}-configmap
+      serviceAccountName: {{ .Values.name }}-sa
+{{- end -}}

@@ -1,0 +1,30 @@
+{{- if (eq .Values.deploy true) -}}
+{{ if (eq .Values.ha.enabled true) }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.name }}-sentinel
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}-sentinel
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+{{ if (eq .Values.ha.enabled false) }}
+    app.kubernetes.io/component: redis-ha
+{{- else }}
+    app.kubernetes.io/component: redis
+{{- end }}
+spec:
+  type: ClusterIP
+  clusterIP: None
+  ports:
+  - name: sentinel
+    port: {{ .Values.sentinel.port }}
+    protocol: TCP
+    targetPort: sentinel
+  selector:
+    app.kubernetes.io/name: {{ .Values.name }}-sentinel
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end -}}
+{{- end -}}

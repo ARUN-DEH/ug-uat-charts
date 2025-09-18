@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+	                   http://www.springframework.org/schema/beans/spring-beans.xsd
+	                    http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+        				http://camel.apache.org/schema/spring
+        			http://camel.apache.org/schema/spring/camel-spring.xsd">
+
+		
+			
+	<routeContext id="FIHostConfig" xmlns="http://camel.apache.org/schema/spring">
+	
+		<route id="callVAMHost">
+			<from id="_from3" uri="direct:callVAMHost" />
+			<circuitBreaker>
+				<hystrixConfiguration groupKey="FI"
+					circuitBreakerRequestVolumeThreshold="3"
+					circuitBreakerSleepWindowInMilliseconds="15000"
+					circuitBreakerErrorThresholdPercentage="50"
+					executionTimeoutInMilliseconds="100000"
+					metricsRollingStatisticalWindowBuckets="10"
+					metricsRollingStatisticalWindowInMilliseconds="5000" />
+				<doTry id="_doTry2">
+					<to id="_to2" uri="http://10.73.15.227:4647/FISERVLET/fihttp" />
+
+					<doCatch id="_doCatch2">
+						<exception>org.apache.camel.http.common.HttpOperationFailedException
+						</exception>
+						<transform>
+							<simple>${exception}</simple>
+						</transform>
+						<process id="_process4" ref="camelHystrixBadRequestWrapper" />
+					</doCatch>
+				</doTry>
+				<onFallback>
+					<transform>
+						<simple>Fallback message called ${exception}</simple>
+					</transform>
+				</onFallback>
+			</circuitBreaker>
+		</route>
+		
+	</routeContext>
+</beans>

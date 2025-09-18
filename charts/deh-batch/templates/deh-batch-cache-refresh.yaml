@@ -1,0 +1,118 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-{{.Values.name}}-cache-refresh-job
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}-cache-refresh-job
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote}}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: deh-batch
+  annotations:
+{{- if (eq .Values.global.istio.enabled true) }}
+        sidecar.istio.io/inject: "false"
+{{- if (eq .Values.global.istio.tls.enabled true) }}
+        sidecar.istio.io/rewriteAppHTTPProbers: "false"
+{{- end }}	
+{{- end }}
+    # This is what defines this resource as a hook. Without this line, the
+    # job is considered part of the release.
+    #"helm.sh/hook": post-install
+spec:
+  ttlSecondsAfterFinished: 30
+  template:
+    metadata:
+      name: {{ .Release.Name }}-cache-refresh-job
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/name: {{ .Release.Name }}-cache-refresh-job
+    spec:
+{{- if .Values.global.serviceAccount }}
+      serviceAccount: {{ .Values.global.serviceAccount }}
+{{- end }}
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      imagePullSecrets:
+      - name: test-regcred
+      # This shows how to use a simple value. This will look for a passed-in value
+      # called restartPolicy. If it is not found, it will use the default value.
+      # {{ default "Never" .restartPolicy }} is a slightly optimized version of the
+      # more conventional syntax: {{ .restartPolicy | default "Never" }}
+      restartPolicy: {{ .Values.restartPolicy| default "OnFailure"  }}
+      containers:
+      - name: deh-batch
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        command:
+        - "/opt/batch/bin/cacheRefresh.sh"
+        env:
+        - name: JAVA_OPTS
+          value: {{ .Values.global.configserver.COMMON_JAVA_OPTS }} -Dconfig.server.service=batch 
+{{- if (eq .Values.global.configserver.tls.mtls false) -}}
+{{- if (eq .Values.global.configserver.tls.enabled false) -}}
+           {{printf " "}}{{ .Values.global.configserver.HTTP_CONFIGSERVER_URL }}
+{{- else -}}
+           {{printf " "}}{{ .Values.global.configserver.HTTPS_CONFIGSERVER_URL }}{{printf " "}}{{ .Values.global.configserver.TLS_JAVA_OPTS }}
+{{- end -}}
+{{- else -}}
+           {{printf " "}}{{ .Values.global.configserver.HTTPS_CONFIGSERVER_URL }}{{printf " "}}{{ .Values.global.configserver.mTLS_JAVA_OPTS }}
+{{- end }}
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: NAMESPACE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CONTAINER_NAME
+          value: "deh-cache-refresh-batch"
+        - name: SOURCE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+{{- if .Values.env }}
+{{- tpl (toYaml .Values.env) . | nindent 8 -}}
+{{- end }}    
+{{- if .Values.global}}
+{{- tpl (toYaml .Values.global.env) . | nindent 8 }}
+{{- end }}
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+{{- $files := .Files }}
+{{- range .Values.appConfigurations}}
+{{- $root := . }}
+{{- $folder := printf "%s/*" .source }}
+{{- range $path, $bytes :=  $files.Glob $folder }}
+        - name: deh-config-volume
+          mountPath: {{ $root.target}}/{{ base $path }}
+          subPath:  {{ base $path }}
+{{- end }}
+{{- end }}
+{{- $files := .Files }}
+{{- range .Values.appSecrets}}
+{{- $root := . }}
+{{- $folder := printf "%s/*" .source }}
+{{- range $path, $bytes :=  $files.Glob $folder }}
+        - name: deh-secrets-volume
+          mountPath: {{ $root.target}}/{{ base $path }}
+          subPath:  {{ base $path }}
+{{- end }}
+{{- end }}
+      volumes:
+        - name: deh-config-volume
+          configMap:
+            name: {{ .Values.name }}-configmap
+        - name: deh-secrets-volume
+          secret:
+            secretName: {{ .Values.name }}-secrets
+{{- end }}

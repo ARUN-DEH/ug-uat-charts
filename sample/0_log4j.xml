@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration
+	packages="com.infosys.feba.framework.common.logging.log4j.appender">
+	<Properties>
+    	<Property name="APP_NODE_ID"></Property>
+  	</Properties>
+	<Appenders>
+  
+       <Gelf name="gelf"  graylogHost="udp:graylog-logging" graylogPort="12201" version="1.1" ignoreExceptions="false" extractStackTrace="true">
+            <Field name="timestamp" pattern="%d{dd MMM yyyy HH:mm:ss,SSS}" />
+            <Field name="level" pattern="%level" />
+            <Field name="simpleClassName" pattern="%C{1}" />
+            <Field name="className" pattern="%C" />
+            <Field name="server" pattern="%host" />
+            <Field name="server.simple" pattern="%host{simple}" />
+            <Field name="server.fqdn" pattern="%host{fqdn}" />
+            <Field name="server.addr" pattern="%host{address}" />
+            <Field name="name" literal="Finacle-LimitsMS" />
+            <Field name="loggerName" pattern="%c" />
+	<Field name="node_name" pattern="${env:NODE_NAME}" />
+	<Field name="pod_name" pattern="${env:POD_NAME}" />
+	<Field name="namespace_name" pattern="${env:NAMESPACE_NAME}" />
+	<Field name="container_name" pattern="${env:CONTAINER_NAME}" />
+        </Gelf>
+
+		<Console name="ConsoleAppender" target="SYSTEM_OUT">
+			<PatternLayout pattern="%-5p - %m%n %ex{full}" />
+		</Console>
+		
+		
+			<Failover name="NADebugFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+    		
+    		<Failover name="RFatalFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+    		
+    		 <Failover name="RErrorFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+		    		
+    		 <Failover name="RMessageFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+    		
+			 <Failover name="RHostMessageFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+			
+			 <Failover name="RNAHostMessageFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+    		
+			<Failover name="RConfirmationFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+    		
+    		<Failover name="RDebugFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+			
+			<Failover name="RPerformanceInfoFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+
+			<Failover name="RNAFatalFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+
+		
+    		
+    		<Failover name="RNAErrorFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+    		
+    		<Failover name="FGDebugFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+
+			<Failover name="UserLevelFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+    		
+    		<Failover name="EventLevelFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+    		
+    		<Failover name="FEBASetupLogsFailoverAppender" primary="gelf">
+		      <Failovers>
+		        <AppenderRef ref="ConsoleAppender"/>
+		      </Failovers>
+    		</Failover>
+	</Appenders>
+
+	<Loggers>
+	<!-- Enable below section to use Synchronous FileAppender: Start  -->
+ 
+		<Logger name="FEBANADebugLogger_NA" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender" />
+      <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBAFatalLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			   <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBAErrorLogger_024" additivity="true" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+		
+
+		<Logger name="FEBAMessageLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBAHostMessageLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+		
+		<Logger name="FEBANAHostMessageLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+
+		</Logger>
+		
+		<Logger name="FEBASoapMessageLogger_024" additivity="true" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender"/>
+         <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBAConfirmationLogger_024" additivity="true" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBADebugLogger_024" additivity="true"  level="DEBUG">
+					<AppenderRef ref="ConsoleAppender" />
+             <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBAPerformanceInfoLogger_024" additivity="true" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBANAFatalLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBANAErrorLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+		
+		<Logger name="FGLogger" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBAUserLogsLogger" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+
+		<Logger name="FEBAEventLogsLogger"	additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />
+		</Logger>
+		
+		<Logger name="FEBASetupLogger" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+         <AppenderRef ref="gelf" />		
+		</Logger>	
+	 <!-- Enable below section to use Synchronous FileAppender: End -->
+	
+	
+	<!-- Enable below section to use ASynchronous FileAppender: Start -->
+		<!--
+		<AsyncLogger name="FEBANADebugLogger_NA" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender" />
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAFatalLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			 <AppenderRef ref="gelf" />
+			
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAErrorLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+		
+
+		<AsyncLogger name="FEBAMessageLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAHostMessageLogger_024" additivity="true" level="DEBUG" >
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+		
+		<AsyncLogger name="FEBANAHostMessageLogger_NA" additivity="true" level="DEBUG" >
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAConfirmationLogger_024" additivity="true" level="DEBUG">
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBADebugLogger_024" additivity="true"  level="DEBUG">
+					 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAPerformanceInfoLogger_024" additivity="true" level="DEBUG" >
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBANAFatalLogger_NA" additivity="true" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender" />
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBANAErrorLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+ <AppenderRef ref="gelf" />
+		</AsyncLogger>
+		
+		<AsyncLogger name="FGLogger" additivity="true" level="DEBUG" >
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAUserLogsLogger"	additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAEventLogsLogger"	additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>
+		
+		<AsyncLogger name="FEBASetupLogger" additivity="true" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender" />
+			 <AppenderRef ref="gelf" />
+		</AsyncLogger>-->
+	 <!-- Enable below section to use ASynchronous FileAppender: End -->
+		
+	<!-- Enable below section to use ASynchronous DBAppender: Start -->
+		<!-- 
+		<AsyncLogger name="FEBANADebugLogger_NA" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender" />
+			<AppenderRef ref="NADebugFailoverAppender" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAFatalLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			<AppenderRef ref="RFatalFailoverAppender" />
+			
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAErrorLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			<AppenderRef ref="RErrorFailoverAppender" />
+		</AsyncLogger>
+		
+
+		<AsyncLogger name="FEBAMessageLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			<AppenderRef ref="RMessageFailoverAppender" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAHostMessageLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="RHostMessageFailoverAppender" />
+		</AsyncLogger>
+		
+		<AsyncLogger name="FEBANAHostMessageLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="RNAHostMessageFailoverAppender" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAConfirmationLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="RConfirmationFile" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBADebugLogger_024" additivity="true"  level="DEBUG">
+					<AppenderRef ref="RDebugFailoverAppender" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAPerformanceInfoLogger_024" additivity="true" level="DEBUG" >
+			<AppenderRef ref="RPerformanceInfoFailoverAppender" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBANAFatalLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			<AppenderRef ref="RNAFatalFailoverAppender" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBANAErrorLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			<AppenderRef ref="RNAErrorFailoverAppender" />
+		</AsyncLogger>
+		
+		<AsyncLogger name="FGLogger" additivity="true" level="DEBUG" >
+			<AppenderRef ref="FGDebugFailoverAppender" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAUserLogsLogger"	additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			<AppenderRef ref="UserLevelFailoverAppender" />
+		</AsyncLogger>
+
+		<AsyncLogger name="FEBAEventLogsLogger"	additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			<AppenderRef ref="EventLevelFailoverAppender" />
+		</AsyncLogger>
+		
+		<AsyncLogger name="FEBASetupLogger" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender" />
+			<AppenderRef ref="FEBASetupLogsFailoverAppender" />
+		</AsyncLogger>
+		 -->
+	<!-- Enable below section to use ASynchronous DBAppender: End -->
+		
+		<Root level="debug">
+
+		</Root>
+
+	</Loggers>
+</Configuration>

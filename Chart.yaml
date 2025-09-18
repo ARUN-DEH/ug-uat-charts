@@ -1,0 +1,8 @@
+# Copyright (c) 2019 EdgeVerve Systems Limited
+# Author: Joel Mariadsan
+
+apiVersion: v1
+appVersion: "11.16"
+description:  Helm charts for Channel Applications
+name: channels-deployment-k8s-helm
+version: 1.1

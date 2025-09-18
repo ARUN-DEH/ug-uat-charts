@@ -1,0 +1,8 @@
+# Copyright (c) 2020 EdgeVerve Systems Limited
+# Author: Anil Kumar
+
+apiVersion: v1
+appVersion: "11.16"
+description:  Helm chart for configserver
+name: configserver
+version: 1.1.0

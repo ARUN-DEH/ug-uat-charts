@@ -1,0 +1,21 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{.Release.Namespace}}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: kibana
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/component: kibana
+  ports:
+  - port: 15601
+    targetPort: 5601
+{{- end -}}

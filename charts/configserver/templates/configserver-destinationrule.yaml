@@ -1,0 +1,13 @@
+{{- if (eq .Values.deploy true) -}}
+{{- if (eq .Values.global.istio.tls.enabled true) -}}
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name:  {{ .Values.name }}-mtls
+spec:
+  host:  {{ .Values.name }}
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL
+{{- end -}}
+{{- end -}}

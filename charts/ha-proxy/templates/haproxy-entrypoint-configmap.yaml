@@ -1,0 +1,35 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-haproxy-entrypoint
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}-haproxy-entrypoint
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: ha-proxy
+data:
+  entrypoint.sh: |-
+    #!/bin/sh
+    #cp /usr/local/etc/haproxy/haproxy.cfg /etc/haproxy/haproxy.cfg
+    if [ -f "/etc/haproxy/haproxy.cfg" ]; then
+      haproxy -W -f /etc/haproxy/haproxy.cfg
+    fi
+    initialTime=`stat -c%Z /etc/haproxy/haproxy.cfg 2>/dev/null`
+    while true
+    do
+      currentTime=`stat -c%Z /etc/haproxy/haproxy.cfg 2>/dev/null`
+      if [ "$initialTime" != "$currentTime" ]; then
+         echo "HAProxy file modified... sending SIGUSR to reload"
+         initialTime=$currentTime
+         if [ -f "/data/haproxy.pid" ]; then
+           kill -12 `(cat /data/haproxy.pid)`
+         else
+           haproxy -W -f /etc/haproxy/haproxy.cfg
+         fi
+      fi
+      sleep 0.1
+    done
+{{- end -}}

@@ -1,0 +1,21 @@
+{
+    "haproxybaseurl": "https://euhorizondeh.eu.evoncloud.com",
+    "swagger_services": [
+        {
+            "name": "DEH Admin",
+            "url": "/dehadmin/rest/swagger.json?persona=retail"
+        },
+		{
+                "name": "DEH Admin Corp",
+                "url": "/dehadmin/rest/swagger.json?persona=corp"
+		},
+        {
+            "name": "Authentication MS",
+            "url": "/auth/rest/swagger.json"
+        },
+        {
+            "name": "Limits MS",
+            "url": "/limits/rest/swagger.json"
+        }
+    ]
+}

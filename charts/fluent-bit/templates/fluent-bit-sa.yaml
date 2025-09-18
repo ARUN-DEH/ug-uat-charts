@@ -1,0 +1,14 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+metadata:
+  name: {{ .Values.name }}-sa
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: fluent-bit
+{{- end -}}

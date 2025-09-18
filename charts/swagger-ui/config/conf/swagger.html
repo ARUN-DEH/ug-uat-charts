@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="x-ua-compatible" content="IE=edge">
+  <title>Swagger UI</title>
+  <link rel="icon" type="image/png" href="swagger/images/favicon-32x32.png" sizes="32x32" />
+  <link rel="icon" type="image/png" href="swagger/images/favicon-16x16.png" sizes="16x16" />
+  <link href='swagger/css/typography.css' media='screen' rel='stylesheet' type='text/css'/>
+  <link href='swagger/css/reset.css' media='screen' rel='stylesheet' type='text/css'/>
+  <link href='swagger/css/screen.css' media='screen' rel='stylesheet' type='text/css'/>
+  <link href='swagger/css/reset.css' media='print' rel='stylesheet' type='text/css'/>
+  <link href='swagger/css/print.css' media='print' rel='stylesheet' type='text/css'/>
+
+  <script src='scripts/swagger/lib/object-assign-pollyfill.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/jquery-1.8.0.min.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/jquery.slideto.min.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/jquery.wiggle.min.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/jquery.ba-bbq.min.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/handlebars-4.0.5.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/lodash.min.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/backbone-min.js' type='text/javascript'></script>
+  <script src='scripts/swagger/swagger-ui.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/highlight.9.1.0.pack.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/highlight.9.1.0.pack_extended.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/jsoneditor.min.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/marked.js' type='text/javascript'></script>
+  <script src='scripts/swagger/lib/swagger-oauth.js' type='text/javascript'></script>
+
+  <!-- Some basic translations -->
+  <!-- <script src='lang/translator.js' type='text/javascript'></script> -->
+  <!-- <script src='lang/ru.js' type='text/javascript'></script> -->
+  <!-- <script src='lang/en.js' type='text/javascript'></script> -->
+
+
+  <script type="text/javascript">
+    $(function () {
+      var url = window.location.search.match(/url=([^&]+)/);
+      if (url && url.length > 1) {
+        url = decodeURIComponent(url[1]);
+      } else {
+        url = "";
+      }
+
+      hljs.configure({
+        highlightSizeThreshold: 5000
+      });
+
+      // Pre load translate...
+      if(window.SwaggerTranslator) {
+        window.SwaggerTranslator.translate();
+      }
+      window.swaggerUi = new SwaggerUi({
+        url: url,
+        dom_id: "swagger-ui-container",
+        supportedSubmitMethods: ['get', 'post', 'put', 'delete', 'patch'],
+        onComplete: function(swaggerApi, swaggerUi){
+          if(typeof initOAuth == "function") {
+            initOAuth({
+              clientId: "0e50fbe72ae115ae5812",
+              clientSecret: "AAACHgAAAAdkYXRhS2V5AAAAD21hc3RlclB1YmxpY0tleUS6cjllqDINxDrMuCWjGf7/52Tt/LDPa2lpds8YEnpUwr9PIMTaYs2vTu8UsPXv9kleX08Kg7CiREBWExZs/d4658tN9nudnH/PxdTtsY/g+OL5y1KOFdPe2CjFYYyhR22HxLtMNP/YiwFmOZvvFYxDj7Dm6gSOJw6NNaPFNMeK62GG/8gznhrdZo4l7Zux3yyaZ8s2Q7li/XWj8VvwforWlT+WTIT/IuzRt8D26k9tje5T4ZA5NqmW71B3E/0UIdy+DSGWWmcB30yVSdR6z5ELdR3vSxJEAx/cnZhhSNMR3Ua7oUbMKx6d0wicbkIT7Do6WCd1ZlSnb03+7gCJMTo0VeX5oC5yUCFTS3tUFeTOHV/PugjjtUgopMiuTUu3MUYzxpFcfP5IpFP0AEKqetPa2jjqT8svd2HLhgez3MChMBe2+RPMWDx8Q5sWsNiF46fG5IuCqysFdvcgnSc1t3f5p1PiUhS209h/Cx64kwmKrdZw8PEaoErgymWplgaPhHOxXBJJa8uPNdwCdo9oUs1osvUNLGovpHMbUxtwiUj27Grs66pXCucwjwXUpFXE6EXyhmXCfMukwacI5Q6vw6X3egHnHjtBiLCI4HwJ0kztZwojLj6gVpmALg2YYUx815oTRFSvMeqZr7hqIgeo/mMayGcFfn3taPIcert8I4d6AAAADM88mJP5TdJdXC2+9wK5ZQQK5Sx42zgD+cuPWF4uBSsuw7FeQSp8met6K8WN0U8Z+/uYWfPsEZ2Y+cHj7PqSGiLWHpFs6CHQcPBbDed0SCJnniVHGxtL8ng=",
+              realm: "your-realms",
+              appName: "your-app-name",
+              scopeSeparator: " ",
+              additionalQueryStringParams: {}
+            });
+          }
+
+          if(window.SwaggerTranslator) {
+            window.SwaggerTranslator.translate();
+          }
+        },
+        onFailure: function(data) {
+          log("Unable to Load SwaggerUI");
+        },
+        docExpansion: "none",
+        jsonEditor: false,
+        defaultModelRendering: 'schema',
+        apisSorter: "alpha",
+        showRequestHeaders: false,
+        showOperationIds: false
+      });
+
+      window.swaggerUi.load();
+
+      function log() {
+        if ('console' in window) {
+          console.log.apply(console, arguments);
+        }
+      }
+  });
+  function dropdownmenu(){
+				var inputlink = "";
+				$.getJSON('/SwaggerWar/swagger-service-default.json', function(jsoninput) {
+					inputlink = jsoninput; 
+				select = document.getElementById('input_baseUrl');
+				for (var i in inputlink.swagger_services) {
+					var opt = document.createElement('option');
+					opt.text = inputlink.swagger_services[i].name;
+					opt.value = inputlink.haproxybaseurl + inputlink.swagger_services[i].url;
+					select.add(opt);
+				}
+				});
+	}
+  </script>
+</head>
+
+<body class="swagger-section" onload=dropdownmenu()>
+<div id='header'>
+  <div class="swagger-ui-wrap">
+    <a id="logo" href="http://swagger.io"><img class="logo__img" alt="swagger" height="30" width="30" src="swagger/images/logo_small.png" /><span class="logo__title">swagger</span></a>
+    <form id='api_selector'>
+		<select id="input_baseUrl" name="baseUrl" width="130px" height="10">
+		</select>
+      <div id='auth_container'></div>
+      <div class='input'><a id="explore" class="header__btn" href="#" data-sw-translate>Explore</a></div>
+    </form>
+    <form id='api_selector'>
+      <div class='input'><input placeholder="http://example.com/api" id="input_baseUrl"width="30" name="baseUrl" type="text"/></div>
+      <div id='auth_container'></div>
+      <div class='input'><a id="explore" class="header__btn" href="#" data-sw-translate>Explore</a></div>
+	  <b>OR</b>
+    </form>
+  </div>
+</div>
+
+
+<div id="message-bar" class="swagger-ui-wrap" data-sw-translate>&nbsp;</div>
+<div id="swagger-ui-container" class="swagger-ui-wrap"></div>
+
+
+
+</body>
+</html>

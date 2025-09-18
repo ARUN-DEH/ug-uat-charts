@@ -1,0 +1,50 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    #other possible values for helm.sh/hook are post-install,post-upgrade which makes its automated with helm install and upgrade command
+    #other value https://helm.sh/docs/topics/charts_hooks/#the-available-hooks
+    # Keeping the value to test Executes the test when the Helm test subcommand is invoked
+    "helm.sh/hook": test
+spec:
+  securityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+  imagePullSecrets:
+  - name: {{ .Release.Name}}-regcred
+  containers:
+    - name: newman
+      image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      args:
+        - run
+        - /etc/newman/collections/test.postman_collection.json
+        - -g
+        - /etc/newman/collections/vars.postman_globals.json
+      resources:
+        {{- toYaml .Values.resources | nindent 8 }}
+      volumeMounts:
+      - name: collection-volume
+        mountPath: /etc/newman/collections/test.postman_collection.json
+        subPath:  test.postman_collection.json
+      volumeMounts:
+{{- $files := .Files }}
+{{- range .Values.appConfigurations}}
+{{- $root := . }}
+{{- $folder := printf "%s/*" .source }}
+{{- range $path, $bytes :=  $files.Glob $folder }}
+      - name: collection-volume
+        mountPath: {{ $root.target}}/{{ base $path }}
+        subPath:  {{ base $path }}
+{{- end }}
+{{- end }}
+  restartPolicy: Never
+  volumes:
+    - name: collection-volume
+      configMap:
+        name: helm-test-config
+{{- end -}}

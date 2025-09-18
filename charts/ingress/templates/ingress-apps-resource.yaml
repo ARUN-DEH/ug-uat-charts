@@ -1,0 +1,131 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+    name: {{ .Values.name }}-{{.Release.Namespace}}-apps
+    namespace: {{ .Release.Namespace }}
+spec:
+    tls:
+        {{- if (eq .Values.tls.enabled true) }}
+        - hosts:
+          - {{ .Values.hostname }}
+          secretName: {{ .Values.name }}-apps-secret
+        {{- end }}  
+    rules:
+        - host: {{ .Values.hostname }}
+          http:
+              paths:
+                  - path: /deh
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: deh
+                           port:
+                             number: {{ .Values.ports.http }}
+                  - path: /dehadmin
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: deh-admin
+                           port:
+                             number: {{ .Values.ports.http }}
+                  - path: /auth
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: authentication
+                           port:
+                             number: {{ .Values.ports.http }}
+                  - path: /directbanking
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: directbanking
+                           port:
+                             number: {{ .Values.ports.http }}
+                  - path: /limits
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: limits
+                           port:
+                             number: {{ .Values.ports.http }}
+                  - path: /openauth
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: oauth
+                           port:
+                             number: {{ .Values.ports.http }}
+                  - path: /SwaggerWar
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: swagger-ui
+                           port:
+                             number: 19100
+                  - path: /enterprise-consent
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: enterprise-consent
+                           port:
+                             number: {{ .Values.ports.http }}
+                  # - path: /basic-access-control-core-service
+                    # pathType: Prefix
+                    # backend:
+                        # service:
+                           # name: basic-access-control-core-service
+                           # port:
+                             # number: {{ .Values.ports.http }}
+                  # - path: /approvals-workflow-business-service-service
+                    # pathType: Prefix
+                    # backend:
+                        # service:
+                           # name: approvals-workflow-business-service
+                           # port:
+                             # number: {{ .Values.ports.http }}                             
+                  # - path: /approvals-workflow-core-service
+                    # pathType: Prefix
+                    # backend:
+                        # service:
+                           # name: approvals-workflow-core-service
+                           # port:
+                             # number: {{ .Values.ports.http }}  
+                             
+                  # - path: /contextual-rules-business-service
+                    # pathType: Prefix
+                    # backend:
+                        # service:
+                           # name: contextual-rules-business-service
+                           # port:
+                             # number: {{ .Values.ports.http }}
+                  # - path: /contextual-rules-core-service
+                    # pathType: Prefix
+                    # backend:
+                        # service:
+                           # name: contextual-rules-core-service
+                           # port:
+                             # number: {{ .Values.ports.http }}                             
+                  # - path: /entitlements-business-service-service
+                    # pathType: Prefix
+                    # backend:
+                        # service:
+                           # name: entitlements-business-service
+                           # port:
+                             # number: {{ .Values.ports.http }}  
+                  # - path: /transaction-request-store-service
+                    # pathType: Prefix
+                    # backend:
+                        # service:
+                           # name: transaction-request-store-service
+                           # port:
+                             # number: {{ .Values.ports.http }} 
+                  # - path: /token-service
+                    # pathType: Prefix
+                    # backend:
+                        # service:
+                           # name: token-service
+                           # port:
+                             # number: {{ .Values.ports.http }}
+{{- end -}}

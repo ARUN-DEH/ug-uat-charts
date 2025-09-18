@@ -1,0 +1,1084 @@
+{
+	"info": {
+		"_postman_id": "a08f3043-2b49-42c6-acc8-ef362cc74391",
+		"name": "DEH Test Collection",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Basic Health Check",
+			"item": [
+				{
+					"name": "Configserver Health Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Configserver Health Check\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "configuser",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "password",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://{{`{{configserver_url}}`}}/configserver/actuator/health",
+							"protocol": "http",
+							"host": [
+								"{{`{{configserver_url}}`}}"
+							],
+							"path": [
+								"configserver",
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AuthMS Health Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"AuthMS Health Check\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://{{`{{authms_url}}`}}/auth/health",
+							"protocol": "http",
+							"host": [
+								"{{`{{authms_url}}`}}"
+							],
+							"path": [
+								"auth",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DEH Health Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"DEH Health Check\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/health",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "oAuth Health Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"oAuth Health Check\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://{{`{{oauth_url}}`}}/openauth/oauth/check",
+							"protocol": "http",
+							"host": [
+								"{{`{{oauth_url}}`}}"
+							],
+							"path": [
+								"openauth",
+								"oauth",
+								"check"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Limits Health Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Limits Health Check\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://{{`{{limits_url}}`}}/limits/health",
+							"protocol": "http",
+							"host": [
+								"{{`{{limits_url}}`}}"
+							],
+							"path": [
+								"limits",
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Corp User Sanity Test",
+			"item": [
+				{
+					"name": "oauth gen corp user token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"bodyData = JSON.parse(responseBody)\r",
+									"pm.test(\"oauth gen corp user token\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"value = bodyData.access_token\r",
+									"\r",
+									"console.log(value)\r",
+									"\r",
+									"pm.environment.set(\"Corp-Oauth\", value );\r",
+									"\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "password",
+									"type": "text"
+								},
+								{
+									"key": "client_id",
+									"value": "{{`{{client_id}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "client_secret",
+									"value": "{{`{{client_secret}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "username",
+									"value": "{{`{{corp_id}}`}}.{{`{{corp_user_id}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "channel_id",
+									"value": "I",
+									"type": "text"
+								},
+								{
+									"key": "bank_id",
+									"value": "{{`{{bank_id}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{`{{corp_user_password}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "language_id",
+									"value": "{{`{{language_id}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "login_flag",
+									"value": "1",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://{{`{{oauth_url}}`}}/openauth/v2/oauth/token",
+							"protocol": "http",
+							"host": [
+								"{{`{{oauth_url}}`}}"
+							],
+							"path": [
+								"openauth",
+								"v2",
+								"oauth",
+								"token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get corp account with User ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Get corp account with User ID\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Corp-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/{{`{{bank_id}}`}}/corporates/{{`{{corp_id}}`}}/users/{{`{{corp_user_id}}`}}/accounts",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"corporates",
+								"{{`{{corp_id}}`}}",
+								"users",
+								"{{`{{corp_user_id}}`}}",
+								"accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get operative corp account with User ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Get operative corp account with User ID\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Corp-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/{{`{{bank_id}}`}}/corporates/{{`{{corp_id}}`}}/users/{{`{{corp_user_id}}`}}/operativeaccounts",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"corporates",
+								"{{`{{corp_id}}`}}",
+								"users",
+								"{{`{{corp_user_id}}`}}",
+								"operativeaccounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get corp deposit account",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Get corp deposit account\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Corp-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/{{`{{bank_id}}`}}/corporates/{{`{{corp_id}}`}}/users/{{`{{corp_user_id}}`}}/depositaccounts",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"corporates",
+								"{{`{{corp_id}}`}}",
+								"users",
+								"{{`{{corp_user_id}}`}}",
+								"depositaccounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "corp-loan accounts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Get corp Loan accounts\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Corp-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/{{`{{bank_id}}`}}/corporates/{{`{{corp_id}}`}}/users/{{`{{corp_user_id}}`}}/loanaccounts",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"corporates",
+								"{{`{{corp_id}}`}}",
+								"users",
+								"{{`{{corp_user_id}}`}}",
+								"loanaccounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Validate corp user limits",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Validate corp user limits\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const dateNow = new Date();\r",
+									"postman.setGlobalVariable(\"todayDate\", dateNow.toISOString().split(\".\")[0]);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Corp-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "ChannelContext",
+								"value": "{\"authorizationDetails\":{\"userId\":\"{{`{{corp_id}}`}}.{{`{{corp_user_id}}`}}\",\"primaryAccessCode\":\"m\"}}`}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"entriesList\":[{\"transactionId\":\"\",\"limitsRequestSerialNumber\":\"\",\"channelId\":\"I\",\"action\":\"E\",\"transactionType\":\"XFR\",\"transactionDate\":\"{{`{{todayDate}}`}}\",\"transactionAmount\":\"USD|20.0\",\"accountDetails\":{\"bankCode\":\"024\",\"branchCode\":\"502\",\"accountId\":\"CORPSB90\"},\"transactionFrequencyDetails\":{\"numberOfInstances\":\"\",\"reccurringFrequency\":\" \",\"frequencyInDays\":\"0\"},\"consumptionLevelIndicator\":\"R\",\"amountInTransactionCurrency\":\"USD|20.0\",\"isRangeLimitAlreadyValidated\":\"\",\"payeeId\":\"\",\"payeeType\":\"\"}]}"
+						},
+						"url": {
+							"raw": "http://{{`{{limits_url}}`}}/limits/rest/v1/banks/{{`{{bank_id}}`}}/corporates/{{`{{corp_id}}`}}/users/{{`{{corp_user_id}}`}}/limits/validate",
+							"protocol": "http",
+							"host": [
+								"{{`{{limits_url}}`}}"
+							],
+							"path": [
+								"limits",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"corporates",
+								"{{`{{corp_id}}`}}",
+								"users",
+								"{{`{{corp_user_id}}`}}",
+								"limits",
+								"validate"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Post corp counterparty",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Post corp counterparty\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Corp-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "ChannelContext",
+								"value": " {\"authorizationDetails\":{\"userId\":\"{{`{{corp_id}}`}}.{{`{{corp_user_id}}`}}\",\"primaryAccessCode\":\"m\"}}`}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"counterpartyName\":\"Krishnaa\",\"counterpartyNickname\":\"VHUEYKMDGL\",\"partyType\":\"\",\"accessType\":\"G\",\"entityType\":\"B\",\"maximumAmountLimitFlag\":\"\",\"maximumAmountLimit\":\"\",\"customerId\":\"\",\"groupId\":\"\",\"accountDetails\":{\"accountId\":\"6797451569\",\"isInternationalBankAccountNumber\":\"No\",\"accountCurrency\":\"GBP\",\"accountType\":\"SBA\"},\"bankDetails\":{\"isExistingBank\":\"Y\",\"existingBankDetails\":{\"counterpartyBank\":\"HBK\",\"bankIdentifier\":\"1000\",\"networkType\":\"WIB\"},\"nonExistingBankDetails\":{\"bankName\":\"\",\"branchName\":\"\",\"address\":\"\",\"city\":\"\",\"zipCode\":\"\",\"country\":\"\"}}`}},\"addressDetails\":{\"buildingName\":\"\",\"streetName\":\"\",\"roadNumber\":\"\",\"city\":\"\",\"zipCode\":\"\",\"state\":\"\",\"country\":\"\"},\"contactDetails\":{\"telephoneNumber\":\"\",\"mobileNumber\":\"\",\"faxNumber\":\"\",\"emailId\":\"\"},\"additionalDetails\":{\"preNoteRequiredFlag\":\"\",\"commissionIndicator\":\"\",\"beneficiaryCode\":\"\",\"paymentDetails\":{\"remarks1\":\"\",\"remarks2\":\"\",\"remarks3\":\"\",\"remarks4\":\"\"}}`}},\"notificationDetailsList\":[{\"channel\":\"EMAIL\",\"address\":\"GVK@gmail.com\"}]}"
+						},
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/{{`{{bank_id}}`}}/corporates/{{`{{corp_id}}`}}/counterparties",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"corporates",
+								"{{`{{corp_id}}`}}",
+								"counterparties"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Post corp transaction transfersrequests",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Post corp transaction transfersrequests\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const dateNow = new Date();\r",
+									"postman.setGlobalVariable(\"todayDate\", dateNow.toISOString().split(\".\")[0]);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Corp-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "ChannelContext",
+								"value": "{\"authorizationDetails\":{\"userId\":\"{{`{{corp_id}}`}}.{{`{{corp_user_id}}`}}\",\"primaryAccessCode\":\"n#demo\"}}`}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"transactionDetails\": {\r\n        \"transactionType\": \"XFR\",\r\n        \"transactionDate\": \"{{`{{todayDate}}`}}\",\r\n        \"transactionAmount\": 20,\r\n        \"fromAccountId\": \"PEROD\",\r\n        \"toAccountId\": \"CAEBCC89\"\r\n    },\r\n    \"additionalDetails\": {\r\n        \"transactionCurrency\": \"GBP\",\r\n        \"frequencyType\": \"O\",\r\n        \"transactionRemarks\": \"kfl\"\r\n    }\r\n}\r\n"
+						},
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/{{`{{bank_id}}`}}/corporates/{{`{{corp_id}}`}}/users/{{`{{corp_user_id}}`}}/transfersrequests",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"corporates",
+								"{{`{{corp_id}}`}}",
+								"users",
+								"{{`{{corp_user_id}}`}}",
+								"transfersrequests"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Retail User Sanity Test",
+			"item": [
+				{
+					"name": "oauth gen retail user token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"bodyData = JSON.parse(responseBody)\r",
+									"pm.test(\"oauth gen retail user token\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"value = bodyData.access_token\r",
+									"\r",
+									"console.log(value)\r",
+									"\r",
+									"pm.environment.set(\"Ret-Oauth\", value );\r",
+									"\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "password",
+									"type": "text"
+								},
+								{
+									"key": "client_id",
+									"value": "{{`{{client_id}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "client_secret",
+									"value": "{{`{{client_secret}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "username",
+									"value": "{{`{{retail_user_id}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "channel_id",
+									"value": "I",
+									"type": "text"
+								},
+								{
+									"key": "bank_id",
+									"value": "{{`{{bank_id}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{`{{retail_user_password}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "language_id",
+									"value": "{{`{{language_id}}`}}",
+									"type": "text"
+								},
+								{
+									"key": "login_flag",
+									"value": "1",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://{{`{{oauth_url}}`}}/openauth/v2/oauth/token",
+							"protocol": "http",
+							"host": [
+								"{{`{{oauth_url}}`}}"
+							],
+							"path": [
+								"openauth",
+								"v2",
+								"oauth",
+								"token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Retail user operative accounts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Get Retail user operative accounts\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Ret-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/{{`{{bank_id}}`}}/users/{{`{{retail_user_id}}`}}/operativeaccounts",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"users",
+								"{{`{{retail_user_id}}`}}",
+								"operativeaccounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Retail user deposit accounts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Get Retail user deposit accounts\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Ret-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/{{`{{bank_id}}`}}/users/{{`{{retail_user_id}}`}}/depositaccounts",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"users",
+								"{{`{{retail_user_id}}`}}",
+								"depositaccounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Retail User accounts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Get Retail User accounts\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Ret-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/{{`{{bank_id}}`}}/users/{{`{{retail_user_id}}`}}/accounts",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"users",
+								"{{`{{retail_user_id}}`}}",
+								"accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Retail User loan accounts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Get Retail User loan accounts\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Ret-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://{{`{{deh_url}}`}}/deh/rest/v1/banks/024/users/RUSRR1/loanaccounts",
+							"protocol": "http",
+							"host": [
+								"{{`{{deh_url}}`}}"
+							],
+							"path": [
+								"deh",
+								"rest",
+								"v1",
+								"banks",
+								"024",
+								"users",
+								"RUSRR1",
+								"loanaccounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update retail user limits validate and validate",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Update retail user limits validate and validate\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const dateNow = new Date();\r",
+									"postman.setGlobalVariable(\"todayDate\", dateNow.toISOString().split(\".\")[0]);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{`{{Ret-Oauth}}`}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "ChannelContext",
+								"value": "{\"authorizationDetails\":{\"userId\":\"{{`{{retail_user_id}}`}}\",\"primaryAccessCode\":\"m\"}}`}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"entriesList\":[{\"transactionId\":\"\",\"limitsRequestSerialNumber\":\"\",\"channelId\":\"I\",\"action\":\"E\",\"transactionType\":\"XFR\",\"transactionDate\":\"{{`{{todayDate}}`}}\",\"transactionAmount\":\"USD|20.0\",\"accountDetails\":{\"bankCode\":\"024\",\"branchCode\":\"502\",\"accountId\":\"CORPSB90\"},\"transactionFrequencyDetails\":{\"numberOfInstances\":\"\",\"reccurringFrequency\":\" \",\"frequencyInDays\":\"0\"},\"consumptionLevelIndicator\":\"R\",\"amountInTransactionCurrency\":\"USD|20.0\",\"isRangeLimitAlreadyValidated\":\"\",\"payeeId\":\"\",\"payeeType\":\"\"}]}"
+						},
+						"url": {
+							"raw": "http://{{`{{limits_url}}`}}/limits/rest/v1/banks/{{`{{bank_id}}`}}/users/{{`{{retail_user_id}}`}}/limits/validate",
+							"protocol": "http",
+							"host": [
+								"{{`{{limits_url}}`}}"
+							],
+							"path": [
+								"limits",
+								"rest",
+								"v1",
+								"banks",
+								"{{`{{bank_id}}`}}",
+								"users",
+								"{{`{{retail_user_id}}`}}",
+								"limits",
+								"validate"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"value": "",
+			"type": "string",
+			"disabled": true
+		}
+	]
+}

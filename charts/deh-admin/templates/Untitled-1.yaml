@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: zip-logs-cronjob
+  namespace: ug-mobi-deh-uat
+spec:
+  schedule: "0 0 2 * *"  # Runs daily at midnight
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: zip-logs
+            image: busybox
+            command:
+              - /bin/sh
+              - -c
+              - |
+                FOLDER="/MSG-MOBI-LOGS/Mobiteller/UG-LOGS/UG-Logs"
+                BACKUP_DIR="/backup/logs"
+                LOG_FILE="/var/log/zip_logs.log"
+                echo "=== Starting zip process at $(date) ===" >> "$LOG_FILE"
+                if [ ! -d "$FOLDER" ]; then
+                    echo "Error: Folder '$FOLDER' not found!" >> "$LOG_FILE"
+                    exit 1
+                fi
+                mkdir -p "$BACKUP_DIR"
+                ZIP_FILE="$BACKUP_DIR/UG-Logs_$(date +'%Y%m%d_%H%M%S').zip"
+                if zip -r "$ZIP_FILE" "$FOLDER"; then
+                    echo "Success: Zip created at $ZIP_FILE" >> "$LOG_FILE"
+                else
+                    echo "Error: Failed to create zip!" >> "$LOG_FILE"
+                    exit 1
+                fi
+                echo "=== Process completed at $(date) ===" >> "$LOG_FILE"
+            volumeMounts:
+              - name: logs-volume
+                mountPath: /MSG-MOBI-LOGS/Mobiteller/UG-LOGS
+              - name: backup-volume
+                mountPath: /backup/logs
+              - name: log-volume
+                mountPath: /var/log
+          volumes:
+            - name: logs-volume
+              persistentVolumeClaim:
+                claimName: ug-mobi-deh-uat-pvc 
+            - name: backup-volume
+              persistentVolumeClaim:
+                claimName: ug-mobi-deh-uat-pvc 
+            - name: log-volume
+              emptyDir: {}

@@ -1,0 +1,21 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: networking.istio.io/v1alpha3
+kind: Gateway
+metadata:
+  name: finacle-deh-gateway
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - hosts:
+    - {{ .Values.global.istio.hostName }}
+    port:
+      name: {{ .Values.gateway.ingress.protocol }}
+      number: {{ .Values.gateway.ingress.port }}
+      protocol: {{ .Values.gateway.ingress.protocol }}
+{{- if (eq .Values.gateway.tls.enabled true) }}
+    tls:
+      mode: {{ .Values.gateway.tls.mode }}
+      credentialName: {{ .Values.gateway.tls.credentialSecret }} 
+{{- end }}
+{{- end -}}

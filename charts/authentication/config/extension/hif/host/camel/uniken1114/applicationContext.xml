@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+	                   http://www.springframework.org/schema/beans/spring-beans.xsd
+	                    http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+        				http://camel.apache.org/schema/spring
+        			http://camel.apache.org/schema/spring/camel-spring.xsd">
+
+	<import resource="UnikenGenerateRVNRequest.xml" />
+	<import resource="UnikenGetRVNStatusRequest.xml" />
+	<import resource="UserDeviceDeregistrationRequest.xml" />
+	<import resource="GenerateUnikenTokenRequest.xml" />
+
+
+	<camelContext
+		xmlns="http://camel.apache.org/schema/spring" id="camelContext">
+
+		<hystrixConfiguration id="FIHystrixConfig"
+			groupKey="FI" circuitBreakerRequestVolumeThreshold="3"
+			circuitBreakerSleepWindowInMilliseconds="15000"
+			circuitBreakerErrorThresholdPercentage="50"
+			executionTimeoutInMilliseconds="2000"
+			metricsRollingStatisticalWindowBuckets="10"
+			metricsRollingStatisticalWindowInMilliseconds="5000" />
+
+	</camelContext>
+
+	<bean id="camelHTTPRequestLogger"
+		class="com.infosys.feba.framework.hif.camel.logger.CamelHTTPRequestLogger" />
+	<bean id="camelHTTPResponseLogger"
+		class="com.infosys.feba.framework.hif.camel.logger.CamelHTTPResponseLogger" />
+	<bean
+		class="com.infosys.feba.framework.hif.camel.processor.CamelHystrixBadRequestWrapper"
+		id="camelHystrixBadRequestWrapper" />
+
+	<sslContextParameters id="mySslContextParameters"
+		xmlns="http://camel.apache.org/schema/spring">
+		<trustManagers>
+			<keyStore resource="$UNIKEN_RELIDVERIFYSERVER_CERTIFICATE$"
+				password="changeit" />
+		</trustManagers>
+	</sslContextParameters>
+	<bean id="https"
+		class="org.apache.camel.component.http.HttpComponent">
+		<property name="camelContext" ref="camelContext" />
+		<property name="sslContextParameters"
+			ref="mySslContextParameters" />
+		<property name="connectionsPerRoute" value="1000" />
+	</bean>
+
+</beans>

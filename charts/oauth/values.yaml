@@ -1,0 +1,51 @@
+# Copyright (c)  2019 EdgeVerve Systems Limited
+# Author: Joel Mariadsan
+
+# Default values for channels-deployment.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+version: "11.15"
+
+deploy: true
+
+name: "oauth"
+
+replicaCount: 1
+
+image:
+  repository: "$REGISTRY_NAME$/$REPOSITORY_NAME$/oauth-customized"
+  tag: "11.15-ubi"
+  pullPolicy: Always
+
+service:
+  type: NodePort
+
+resources: {}
+# limits:
+#   cpu: 100m
+#   memory: 128Mi
+# requests:
+#   cpu: 100m
+#   memory: 128Mi
+
+tls:
+  enabled: false
+
+appConfigurations:
+  - name: conf
+    source: config/conf
+    target: /tmp/conf
+
+appSecrets:
+  - name: certs
+    source: secrets/certs
+    target: /opt/oauth/config/certs
+  - name: conf
+    source: secrets/conf
+    target: /tmp/conf
+
+# Only changes the service port. production.json
+# has to be manually modified
+ports:
+  http: 9090
+  https: 9443

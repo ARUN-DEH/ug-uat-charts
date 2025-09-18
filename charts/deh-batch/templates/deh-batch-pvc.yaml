@@ -1,0 +1,15 @@
+{{- if (eq .Values.deploy true) -}}
+{{- if (eq .Values.persistence.enabled true) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: batch-pvc
+spec:
+  storageClassName: {{ .Values.persistence.storageClassName }}
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: {{ .Values.persistence.size }}
+{{- end }}
+{{- end -}}

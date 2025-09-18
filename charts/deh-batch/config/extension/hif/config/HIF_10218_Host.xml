@@ -1,0 +1,1012 @@
+<HIFConfig>
+	<implementationConfigList>
+		<implementationConfig>
+			<hostConfigList>
+				<hostConfig hostName="BC">
+					<routeConfigList>
+						<routeConfig routeName="ISO8583" isDefault="Y">
+							<routerClassName>com.infosys.ebanking.hif.channel.bancsconnect.ISOMessageForBCHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.ISO8583HostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="ISO8583"/>
+								<property name="Host" value="192.168.242.15" />	
+								<!--	<property name="Host" value="172.24.11.15" /> -->
+									<property name="Port" value="10146" />
+				      				<property name="HeaderLength" value="4" />
+									<property name="ControllerId" value="CMN" />
+									<property name="retryCount" value="1" />
+									<property name="TimeOut" value="60000" />
+									<property name="HOST_ROUTE_NAME" value="BC_ISO8583" />
+									<property name="BC_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+									<property name="BC_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+									<property name="BC_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+									<property name="BC_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+									<property name="BC_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+									<property name="BC_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+						<routeConfig routeName="StubbedBC">
+							<routerClassName>com.infosys.ebanking.hif.channel.bancsconnect.ISOMessageForStubBCHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.ISO8583HostStubResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="ISO8583"/>
+									<property name="Host" value="10.66.119.1121" />
+									<property name="Port" value="101481" />
+				      				<property name="HeaderLength" value="4" />
+									<property name="ControllerId" value="CMN" />
+									<property name="retryCount" value="1" />
+									<property name="TimeOut" value="99999" />
+									<property name="RequestPath"	value="./stub/bc/request"/>
+									<property name="ResponsePath"	value="./stub/bc/response"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+				<hostConfig hostName="EBANKING_EXPOSED_SERVICES_OAUTH">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.XServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="URL"	value="$EBANKING_EXPOSED_SERVICES_OAUTH_URL$"/>
+									<property name="State" value="N"/>
+									<property name="USERNAME" value="DBS.VUSER"/>
+									<property name="ACCESSCODE" value="Z#UU_i"/>			
+									<property name="APP_SERVER_JSESSION_VARIABLE" value=";jsessionid="/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+				<hostConfig hostName="EBANKING_EXPOSED_SERVICES">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.XServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="URL"	value="$EBANKING_EXPOSED_SERVICES_URL$"/>
+									<property name="State" value="N"/>
+									<property name="USERNAME" value="DBS.VUSER"/>
+									<property name="ACCESSCODE" value="Z#UU_i"/>
+								 	<property name="CORPPRINCIPAL" value="DBS" />
+									<property name="USERNAME_NODE" value="hd:USER_PRINCIPAL"/>
+									<property name="ACCESSCODE_NODE" value="hd:ACCESS_CODE"/>
+									<property name="CORPPRINCIPAL_NODE" value="hd:CORP_PRINCIPAL"/>
+									<property name="APP_SERVER_JSESSION_VARIABLE" value=";jsessionid="/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+				<hostConfig hostName="FI">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP" isDefault="Y">
+							<routerClassName>com.infosys.fentbase.hif.channel.fi.XMLForFIHTTPHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="URL"	value="https://pvufinj2euat1.inm.corp:7777/FISERVLET/fihttp"/>
+									<property name="SERVICE_REQUEST_VERSION" value="10.2"/>
+									<property name="REQUEST_TIMEOUT" value="60000" />									
+									<property name="HOST_ROUTE_NAME" value="FI_XML_HTTP" />
+									<property name="FI_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+									<property name="FI_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+									<property name="FI_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+									<property name="FI_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+									<property name="FI_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+									<property name="FI_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />							
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+
+						<routeConfig routeName="EJB">
+							<routerClassName>com.infosys.ebanking.hif.channel.fi.FIEJBRouteHandler</routerClassName>
+							<propertyConfig>
+								<properties>
+									<!-- PROVIDER_URL & INITIAL_CONTEXT_FACTORY are optional.
+										If not mentioned, default InitialContext is used. -->
+									<property name="INITIAL_CONTEXT_FACTORY" value="com.ibm.websphere.naming.WsnInitialContextFactory"/>
+									<property name="PROVIDER_URL" 			 value="iiop://vindya.ad.infosys.com:57937"/>
+									<property name="EJB_JNDI_NAME" value="com/infosys/ci/fiusb/ejb/FIUsbEJB"/>
+									<property name="EJB_MSG_TYPE" value="JVO"/>
+									<property name="EJB_MSG_SUB_TYPE" value="HMP"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+						<routeConfig routeName="WEBSERVICE">
+							<routerClassName>com.infosys.ebanking.hif.channel.fi.WebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+							<property name="MessageFormat" value="XML"/>
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="AccountsDestination">
+							<properties>
+							<property name="WSDL_URL" value="http://vindya:48351/FIWEBSERVICE/services/FIUsbWebService?wsdl"/>
+							<property name="SERVICE"  value="FIUsbWebServiceService"/>
+							<property name="PORT_NAME" value="FIUsbWebService"/>
+							<property name="HOST_ROUTE_NAME" value="WEBSERVICE" />
+							<property name="WEBSERVICE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+							<property name="WEBSERVICE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+							<property name="WEBSERVICE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+							<property name="WEBSERVICE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+							<property name="WEBSERVICE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+							<property name="WEBSERVICE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+<!--
+						<routeConfig routeName="EJB">
+							<routerClassName>com.infosys.ebanking.hif.channel.bancsconnect.EJBForFIHandler</routerClassName>
+							<propertyConfig>
+								<properties>
+									<property name="RoutingProtocol" value="IIOP"/>
+									<property name="portNumber" value="34362" />
+									<property name="hostName" value="10.66.188.2" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+ -->
+ 						<routeConfig routeName="JMS">
+							<routerClassName>com.infosys.ebanking.hif.channel.fi.JMSRouteHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+							<property name="MessageFormat"              value="XML"/>
+							<property name="RECEIVER_TIMEOUT"           value="1000"/>
+							<property name="TRANSACTED_SESSION" 		value="N"/>
+							<property name="ACKNOWLEDGEMENT_MODE" 		value="AUTO"/>
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="AccReqDest">
+							<properties>
+							<property name="CONNECTION_FACTORY_JNDI" value="jms/FEBA_QCF"/>
+							<property name="DESTINATION_JNDI" 	 value="jms/Req_Q"/>
+							</properties>
+							</destinationConfig>
+							<destinationConfig destinationName="AccResDest">
+							<properties>
+							<property name="CONNECTION_FACTORY_JNDI" value="jms/FEBA_QCF"/>
+							<property name="DESTINATION_JNDI" 	 value="jms/Res_Q"/>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+
+ 						<routeConfig routeName="StubbedFI">
+							<routerClassName>com.infosys.fentbase.hif.channel.fi.StubbedFICallHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="RequestPath"	value="./stub/request"/>
+									<property name="ResponsePath"	value="./stub/response"/>
+									<property name="XSDPath"	value="./stub/xsd"/>
+									<property name="SERVICE_REQUEST_VERSION" value="10.4"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+						<routeConfig routeName="DBStubbedFI">
+			                <routerClassName>com.infosys.ebanking.hif.channel.fi.DBStubbedFICallHandler</routerClassName>
+			                <responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+			                <propertyConfig>
+                                <properties>
+                                    <property name="MessageFormat" value="XML"/>
+                                     <property name="RequestPath"             value="./stub/DirectBankingRequest"/>
+                                                <property name="DirectBankingPath" value="./stub/DirectBankingSTD"/>
+                                                <property name="ResponsePath"          value="./stub/DirectBankingResponse"/>
+                                                <property name="SERVICE_REQUEST_VERSION" value="10.4"/>
+                                </properties>
+                			</propertyConfig>
+ 						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+
+				<hostConfig hostName="FI_ALERT">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP" isDefault="Y">
+							<routerClassName>com.infosys.fentbase.hif.channel.fi.XMLForFIHTTPHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="URL"	value="https://pvufinj2euat1.inm.corp:7777/FISERVLET/fihttp"/>
+									<property name="SERVICE_REQUEST_VERSION" value="10.4"/>
+									<property name="HOST_ROUTE_NAME" value="FI_ALERT_XML_HTTP" />
+									<property name="FI_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+									<property name="FI_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+									<property name="FI_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+									<property name="FI_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+									<property name="FI_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+									<property name="FI_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+
+
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+
+				<hostConfig hostName="CMIS">
+					<routeConfigList>
+						<routeConfig routeName="OBJECT_WEBSERVICE">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="ALFRESCO"/>
+								<property name="SOAP_ACTION" 	value=""/>
+								<property name="SOAP_VERSION" 	value="1.1"/>
+								<!-- <property name="ENDPOINT_URL" 	value="http://chnmctfinserv1:8080/alfresco/cmis/ObjectService"/>
+								<property name="WSDL_URL" 		value="http://chnmctfinserv1:8080/alfresco/cmis/ObjectService?wsdl"/> -->
+								<property name="ENDPOINT_URL" 	value="http://vblrkecfneb04:8080/alfresco/cmis/ObjectService"/>
+								<property name="WSDL_URL" 	value="http://vblrkecfneb04:8080/alfresco/cmis/ObjectService?wsdl"/>
+								<property name="USERNAME"      	value="admin" />
+								<property name="PASSWORD"   	value="WU][h" />
+								<property name="HOST_ROUTE_NAME" value="CMIS" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="Alfresco">
+							<properties>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+						<routeConfig routeName="REPOSITORY_WEBSERVICE">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="ALFRESCO"/>
+								<property name="SOAP_ACTION" 	value=""/>
+								<property name="SOAP_VERSION" 	value="1.1"/>
+								<!-- <property name="ENDPOINT_URL" 	value="http://chnmctfinserv1:8080/alfresco/cmis/RepositoryService"/>
+								<property name="WSDL_URL" 		value="http://chnmctfinserv1:8080/alfresco/cmis/RepositoryService?wsdl"/> -->
+								<property name="ENDPOINT_URL" 	value="http://vblrkecfneb04:8080/alfresco/cmis/RepositoryService"/>
+								<property name="WSDL_URL" 		value="http://vblrkecfneb04:8080/alfresco/cmis/RepositoryService?wsdl"/>
+								<property name="USERNAME"      	value="admin" />
+								<property name="PASSWORD"   	value="WU][h" />
+								<property name="HOST_ROUTE_NAME" value="CMIS" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="Alfresco">
+							<properties>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+						<routeConfig routeName="NAVIGATION_WEBSERVICE">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="ALFRESCO"/>
+								<property name="SOAP_ACTION" 	value=""/>
+								<property name="SOAP_VERSION" 	value="1.1"/>
+								<!-- <property name="ENDPOINT_URL" 	value="http://chnmctfinserv1:8080/alfresco/cmis/NavigationService"/>
+								<property name="WSDL_URL" 		value="http://chnmctfinserv1:8080/alfresco/cmis/NavigationService?wsdl"/> -->
+								<property name="ENDPOINT_URL" 	value="http://vblrkecfneb04:8080/alfresco/cmis/NavigationService"/>
+								<property name="WSDL_URL" 		value="http://vblrkecfneb04:8080/alfresco/cmis/NavigationService?wsdl"/>
+								<property name="USERNAME"      	value="admin" />
+								<property name="PASSWORD"   	value="WU][h" />
+								<property name="HOST_ROUTE_NAME" value="CMIS" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="Alfresco">
+							<properties>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+						<routeConfig routeName="DISCOVERY_WEBSERVICE">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="ALFRESCO"/>
+								<property name="SOAP_ACTION" 	value=""/>
+								<property name="SOAP_VERSION" 	value="1.1"/>
+								<!-- <property name="ENDPOINT_URL" 	value="http://chnmctfinserv1:8080/alfresco/cmis/DiscoveryService"/>
+								<property name="WSDL_URL" 		value="http://chnmctfinserv1:8080/alfresco/cmis/DiscoveryService?wsdl"/> -->
+								<property name="ENDPOINT_URL" 	value="http://vblrkecfneb04:8080/alfresco/cmis/DiscoveryService"/>
+								<property name="WSDL_URL" 		value="http://vblrkecfneb04:8080/alfresco/cmis/DiscoveryService?wsdl"/>
+								<property name="USERNAME"      	value="admin" />
+								<property name="PASSWORD"   	value="WU][h" />
+								<property name="HOST_ROUTE_NAME" value="CMIS" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="Alfresco">
+							<properties>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+
+				<hostConfig hostName="ARCOT">
+					<routeConfigList>
+						<routeConfig routeName="RISK_FORT">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="ARCOT"/>
+								<property name="ENDPOINT_URL" 	value="http://122.181.144.249/rftxnws"/>
+								<property name="NAMESPACE_URI"	value="http://ws.arcot.com/RiskFortEvaluateRiskAPI/3.0/wsdl"/>
+								<property name="PROXY_HOST"     value="10.87.104.178" />
+								<property name="PROXY_PORT"   	value="80" />
+								<property name="PROXY_USERNAME" value="ITLINFOSYS\userid" />
+								<property name="PROXY_PASSWORD" value="encryptedpwd" />
+								<property name="SOAP_VERSION" 	value="1.2"/>
+								<property name="HOST_ROUTE_NAME" value="ARCOT" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="ARCOT">
+							<properties>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+						<routeConfig routeName="UDS_REGISTRY">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="ARCOT"/>
+								<property name="ENDPOINT_URL" 	value="http://122.181.144.249/arcotuds/services/ArcotUserRegistrySvc"/>
+								<property name="NAMESPACE_URI"	value="http://ws.arcot.com/ArcotUserRegistrySvc/1.0"/>
+								<property name="PROXY_HOST"     value="10.87.104.178" />
+								<property name="PROXY_PORT"   	value="80" />
+								<property name="PROXY_USERNAME" value="ITLINFOSYS\userid" />
+								<property name="PROXY_PASSWORD" value="encryptedpwd" />
+								<property name="SOAP_VERSION" 	value="1.2"/>
+								<property name="HOST_ROUTE_NAME" value="UDS_REGISTRY" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="ARCOT">
+							<properties>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="30000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+				<hostConfig hostName="CXPS">
+					<routeConfigList>
+							<routeConfig routeName="CXPS_ROUTE">
+							<routerClassName>com.infosys.ebanking.user.hif.CXPSRestServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="REQUEST_FORMAT" 	value="text/xml"/>
+								<property name="REQUEST_METHOD" 	value="POST"/>
+								<property name="ENDPOINT_URL" 	value="http://localhost:8081/de.vogella.jersey.todo/rest/todos/coun"/>
+								<property name="HOST_ROUTE_NAME" value="CXPS_ROUTE" />
+								<property name="CXPS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CXPS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CXPS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CXPS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CXPS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CXPS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="30000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+				<hostConfig hostName="FT">
+					<routeConfigList>
+						<routeConfig routeName="Limo" isDefault="Y">
+							<routerClassName>com.infosys.ebanking.hif.channel.limo.LimoChannelHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" 	value="XML"/>
+									<property name="LimoService" value="FTSERVER"/>
+									<property name="LOGIN_REQUIRED" value="Y" />
+									<property name="LOGIN_SERVICE" value="Login" />
+									<property name="PRIMARY_IP"     value="10.66.118.244" />
+									<property name="COMPUTER_NAME" value="127.0.0.1" />
+									<property name="PORT"   	value="30334" />
+									<property name="USERNAME" value="e30334" />
+									<property name="EVENT_ENUM" value="0" />
+									<property name="CONNECTION_TIMEOUT" value="3000"></property>
+									<property name="RECV_TIMEOUT" value="500"></property>
+									<property name="LIMOC_SECTION" value="SERVICENAME_FTSERVER"></property>
+									<property name="SRVR_APPID" value="FTCCL"></property>
+									<property name="HANDLE_DUPLICATE_MSG" value="N"></property>
+									<property name="CLIENT_ID" value="CLN1"></property>
+									<property name="LOGIN_ARGS" value=""></property>
+									<property name="ENCRYPTED_PWD" value=""></property>
+									<property name="MAX_NUMBER_OF_CONNECTIONS" value="1"></property>
+									<property name="PROCESS_ID_DUMMY" value="LIMO"></property>
+									<property name="USERID_DUMMY" value="FT"></property>
+									<property name="EXECUTING_APPID_DUMMY" value="JK"></property>
+								</properties>
+							</propertyConfig>						
+						</routeConfig>
+					</routeConfigList>				
+				</hostConfig>
+				<hostConfig hostName="FIELMS">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP" isDefault="Y">
+							<routerClassName>com.infosys.fentbase.hif.channel.fi.XMLForFIHTTPHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>									
+									<property name="URL" value="https://pvufinj2euat1.inm.corp:7777/FISERVLET/fihttp"/>									
+									<property name="SERVICE_REQUEST_VERSION" value="11.0"/>
+									<property name="HOST_ROUTE_NAME" value="FI_ELMS_XML_HTTP" />
+									<property name="FI_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+									<property name="FI_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+									<property name="FI_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+									<property name="FI_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+									<property name="FI_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+									<property name="FI_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+				<hostConfig hostName="CRP">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.XServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML" />
+									<property name="URL" value="http://punsez03560d:9141/corp/XService" />
+									<property name="State" value="N" />
+									<property name="USERNAME" value="DBS.VUSER" />
+									<property name="ACCESSCODE" value="s#demo" />
+									<property name="CORPPRINCIPAL" value="DBS" />
+									<property name="USERNAME_NODE" value="hd:USER_PRINCIPAL" />
+									<property name="ACCESSCODE_NODE" value="hd:ACCESS_CODE" />
+									<property name="CORPPRINCIPAL_NODE" value="hd:CORP_PRINCIPAL" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1" />
+							<property name="TimeOut" value="10000000" />
+						</properties>
+					</propertyConfig>
+				</hostConfig>				
+				<hostConfig hostName="FI_WMS">
+					<routeConfigList>
+						<routeConfig routeName="XML/HTTP" isDefault="Y">
+							<routerClassName>com.infosys.fentbase.hif.channel.fi.XMLForFIHTTPHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<!--<property name="URL"	value="http://kalavati:23010/FISERVLET/fihttp"/>-->
+									<!--<property name="URL"  value="http://BL4US012:10217/FISERVLET/fihttp"/>		-->	
+									<property name="URL"  value="https://pvufinj2euat1.inm.corp:7777/FISERVLET/fihttp"/>
+									<property name="SERVICE_REQUEST_VERSION" value="10.2"/>
+									<property name="HOST_ROUTE_NAME" value="FI_WMS_XML_HTTP" />
+									<property name="FI_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+									<property name="FI_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+									<property name="FI_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+									<property name="FI_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+									<property name="FI_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+									<property name="FI_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+						<routeConfig routeName="StubbedFI">
+							<routerClassName>com.infosys.fentbase.hif.channel.fi.StubbedFICallHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="RequestPath"	value="./stub/request"/>
+									<property name="ResponsePath"	value="./stub/response"/>
+									<property name="XSDPath"	value="./stub/xsd"/>
+									<property name="SERVICE_REQUEST_VERSION" value="10.2"/>
+									<property name="NAMESPACE_URI"	 value="http://ws.arcot.com/RiskFortEvaluateRiskAPI/3.0/wsdl"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>						
+					</routeConfigList>
+				</hostConfig>
+				<!-- Added for Mobile Authentication Flows with OneGini Server-->
+					<hostConfig hostName="ONEGINI">
+					<routeConfigList>
+							<routeConfig routeName="INITIATE_LOGIN">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.MobileLoginHTTPAdaptor</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="QNAME" 		value="INITIATE_LOGIN"/>
+								<property name="MessageFormat" 		value="XML"/>
+								
+								<property name="REQUEST_FORMAT" 	value="text/json"/>
+								<property name="REQUEST_METHOD" 	value="POST"/>
+								<property name="Content-Type" 	value="application/x-www-form-urlencoded"/>
+								<property name="Accept" 	value="application/json"/>
+								<property name="URL" 	value="http://10.68.84.90/gesture/users/{user_id}/authenticate"/>
+								<property name="Connection" 	value="Keep-Alive"/>
+
+								
+								<property name="ENDPOINT_URL" 		value="/"/>
+								<property name="HOST_ROUTE_NAME" value="ONEGINI" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ONEGINI_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="ONEGINI_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="ONEGINI_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+						</routeConfig>
+							<routeConfig routeName="VALIDATE_LOGIN">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.MobileLoginHTTPAdaptor</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+							<property name="QNAME" 		value="VALIDATE_LOGIN"/>
+								<property name="MessageFormat" 		value="XML"/>
+								<property name="Host" value="10.66.118.74" />
+									<property name="Port" value="27396" />
+								<property name="REQUEST_FORMAT" 	value="text/json"/>
+								<property name="REQUEST_METHOD" 	value="GET"/>
+								<property name="Content-Type" 	value="application/x-www-form-urlencoded"/>
+								<property name="Accept" 	value="application/json"/>
+								<property name="Append" 	value="transaction_id"/>
+								<property name="URL" 	value="http://10.68.84.90/gesture/authentications/{authentication_id}"/>
+								<property name="Connection" 	value="Keep-Alive"/>
+
+								
+								<property name="ENDPOINT_URL" 		value="/"/>
+								<property name="HOST_ROUTE_NAME" value="ONEGINI" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ONEGINI_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="ONEGINI_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="ONEGINI_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+						</routeConfig>
+					
+						<routeConfig routeName="FETCH_REGISTERED_MODES">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.MobileLoginHTTPAdaptor</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="QNAME" 		value="FETCH_REGISTERED_MODES"/>
+								<property name="MessageFormat" 		value="XML"/>
+								<property name="REQUEST_FORMAT" 	value="text/json"/>
+								<property name="REQUEST_METHOD" 	value="GET"/>
+								<property name="Content-Type" 	value="application/json;charset=UTF-8"/>
+								<property name="Accept" 	value="application/json"/>
+								<property name="Append" 	value="userId"/>
+								<property name="URL" 	value="http://10.68.84.90/gesture/users/{user_id}/operations/{operation_type}/channels"/>
+								<property name="Connection" 	value="Keep-Alive"/>
+
+								
+								<property name="ENDPOINT_URL" 		value="/"/>
+								<property name="HOST_ROUTE_NAME" value="ONEGINI" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ONEGINI_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="ONEGINI_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="ONEGINI_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+						</routeConfig>					
+						<routeConfig routeName="VALIDATE_EVAUTHTOKEN">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.MobileLoginHTTPAdaptor</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+							<property name="QNAME" 		value="VALIDATE_EVAUTHTOKEN"/>
+								<property name="MessageFormat" 		value="XML"/>
+								
+								<property name="REQUEST_FORMAT" 	value="text/json"/>
+								<property name="REQUEST_METHOD" 	value="POST"/>
+								<property name="Content-Type" 	value="application/json"/>
+								<property name="Accept" 	value="application/json"/>
+								<property name="Authorization" 	value="Basic 08b6db02-0e7c-4f8d-9879-db374dc0edc3"/>								
+								<!-- <property name="URL" 	value="http://52.74.135.82/gesture/users/validate"/> -->
+								<property name="URL" 	value="http://localhost:8083/EBankingWeb/rest/gesture/users/validate"/>
+								<property name="Connection" 	value="Keep-Alive"/>
+
+								
+								<property name="ENDPOINT_URL" 		value="/"/>
+								<property name="HOST_ROUTE_NAME" value="ONEGINI" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ONEGINI_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="ONEGINI_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="ONEGINI_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ONEGINI_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+						</routeConfig>					
+						
+						
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="30000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+				<!-- end for Mobile Authentication Flows with OneGini Server-->
+				<hostConfig hostName="WAUSAU_Host">
+					<routeConfigList>
+						
+						<routeConfig routeName="WAUSAU_Identity">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+							
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="WAUSAU_Host"/>
+								<property name="ENDPOINT_URL" 	value="https://qaweb05.wausaufs.net/IdentityService/IdentityService.asmx"/>
+								<property name="NAMESPACE_URI"	value="http://wausaufs.com/WDDL/"/>			
+								<property name="PROXY_HOST"     value="" />
+								<property name="PROXY_PORT"   	value="" />
+								<property name="PROXY_USERNAME" value="ITLINFOSYS\username" />
+								<property name="PROXY_PASSWORD" value="encryptedpassword" />	
+								<property name="SOAP_VERSION" 	value="1.2"/>			
+								<property name="HOST_ROUTE_NAME" value="WAUSAU_Host" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+								
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="WAUSAU_Host">
+							<properties>
+							
+							<property name="SERVICE"  value="IdentityService"/>
+							<property name="PORT_NAME" value="IdentityServiceSoap12"/>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+						<routeConfig routeName="StubbedWAUSAU" isDefault="Y">
+							<routerClassName>com.infosys.fentbase.hif.channel.fi.StubbedFICallHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="RequestPath"	value="./stub/request"/>
+									<property name="ResponsePath"	value="./stub/response"/>
+									<property name="XSDPath"	value="./stub/xsd"/>
+									<property name="SERVICE_REQUEST_VERSION" value="10.2"/>
+									<property name="NAMESPACE_URI"	 value="http://ws.arcot.com/RiskFortEvaluateRiskAPI/3.0/wsdl"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+						
+						
+						</routeConfigList>
+				</hostConfig>	
+				<hostConfig hostName="PAYVERIS_Host">
+					<routeConfigList>
+						
+						<routeConfig routeName="PAYVERIS_Identity">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+							
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="PAYVERIS_Host"/>
+								<property name="ENDPOINT_URL" 	value="https://qaweb05.wausaufs.net/IdentityService/IdentityService.asmx"/>
+								<property name="NAMESPACE_URI"	value="http://wausaufs.com/WDDL/"/>			
+												
+								<property name="SOAP_VERSION" 	value="1.2"/>
+								<property name="HOST_ROUTE_NAME" value="PAYVERIS_Identity" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="PAYVERIS_Host">
+							<properties>
+							
+							<property name="SERVICE"  value="IdentityService"/>
+							<property name="PORT_NAME" value="IdentityServiceSoap12"/>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+						<routeConfig routeName="StubbedPAYVERIS" isDefault="Y">
+							<routerClassName>com.infosys.fentbase.hif.channel.fi.StubbedFICallHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="RequestPath"	value="./stub/request"/>
+									<property name="ResponsePath"	value="./stub/response"/>
+									<property name="XSDPath"	value="./stub/xsd"/>
+									<property name="SERVICE_REQUEST_VERSION" value="10.2"/>
+									<property name="NAMESPACE_URI"	 value="http://ws.arcot.com/RiskFortEvaluateRiskAPI/3.0/wsdl"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+						
+						
+						</routeConfigList>
+				</hostConfig>		
+				<hostConfig hostName="Arcot2FA">
+					<routeConfigList>
+						<routeConfig routeName="StubbedArcot" isDefault="Y">
+							<routerClassName>com.infosys.fentbase.hif.channel.fi.StubbedFICallHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+								<properties>
+									<property name="MessageFormat" value="XML"/>
+									<property name="RequestPath"	value="./stub/request"/>
+									<property name="ResponsePath"	value="./stub/response"/>
+									<property name="XSDPath"	value="./stub/xsd"/>
+									<property name="SERVICE_REQUEST_VERSION" value="10.2"/>
+									<property name="NAMESPACE_URI"	 value="http://ws.arcot.com/RiskFortEvaluateRiskAPI/3.0/wsdl"/>
+								</properties>
+							</propertyConfig>
+						</routeConfig>
+						<routeConfig routeName="Arcot2FA_ISSUANCE">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+							<property name="MessageFormat" value="XML"/>
+							<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="Arcot2FA"/>
+								<property name="ENDPOINT_URL" 	value="http://vblrkecfnpr-03:9744/services/WebFortIssuanceSvc"/>
+								<property name="NAMESPACE_URI"	value="http://ws.arcot.com/WebFortAuthAPI/7.0/wsdl"/>							
+								<property name="SOAP_VERSION" 	value="1.2"/>
+								<property name="HOST_ROUTE_NAME" value="Arcot2FA_ISSUANCE" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="ARCOT2FA">
+							<properties>
+							
+							<property name="SERVICE"  value="WebFortIssuanceService"/>
+							<property name="PORT_NAME" value="IssuanceAPISOAP12Port"/>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+						<routeConfig routeName="Arcot2FA_AUTH">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+							<property name="MessageFormat" value="XML"/>
+							
+								<property name="DESTINATION" 	value="Arcot2FA"/>
+								<property name="ENDPOINT_URL" 	value="http://vblrkecfnpr-03:9744/services/WebFortAuthSvc"/>
+								<property name="NAMESPACE_URI"	value="http://ws.arcot.com/WebFortAuthAPI/7.0/msgs"/>							
+								<property name="SOAP_VERSION" 	value="1.2"/>
+								<property name="HOST_ROUTE_NAME" value="Arcot2FA_AUTH" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+								
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="ARCOT2FA">
+							<properties>
+							
+							<property name="SERVICE"  value="WebFortAuthService"/>
+							<property name="PORT_NAME" value="AuthAPISOAP12Port"/>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+						</routeConfig>
+						<routeConfig routeName="Arcot2FA_USER">
+						<routerClassName>com.infosys.feba.framework.hif.protocol.JAXWSWebServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="MessageFormat" 	value="XML"/>
+								<property name="DESTINATION" 	value="Arcot2FA"/>
+								<property name="ENDPOINT_URL" 	value="http://vblrkecfnpr-03:9089/ArcotUDS/services/ArcotUserRegistrySvc"/>
+								<property name="NAMESPACE_URI"	value="http://ws.arcot.com/ArcotUserRegistrySvc/1.0"/>							
+								<property name="SOAP_VERSION" 	value="1.2"/>
+								<property name="HOST_ROUTE_NAME" value="Arcot2FA_USER" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="CMIS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="CMIS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+							<destinationConfigList>
+							<destinationConfig destinationName="ARCOT2FA">
+							<properties>
+							
+							<property name="SERVICE"  value="ArcotUserRegistrySvc"/>
+							<property name="PORT_NAME" value="ArcotUserRegistrySvcBinding"/>
+							</properties>
+							</destinationConfig>
+							</destinationConfigList>
+							</routeConfig>
+						</routeConfigList>
+				</hostConfig>
+				
+				<hostConfig hostName="ANALYTICS">
+					<routeConfigList>
+							<routeConfig routeName="ANALYTICS_ROUTE">
+							<routerClassName>com.infosys.feba.framework.hif.protocol.AnalyticsRestServiceHandler</routerClassName>
+							<responseConverter>com.infosys.feba.framework.hif.processor.XMLHostResponseConverter</responseConverter>
+							<propertyConfig>
+							<properties>
+								<property name="MessageFormat" 		value="JSON"/>
+								<property name="REQUEST_FORMAT" 	value="text/json"/>
+								<property name="REQUEST_METHOD" 	value="POST"/>
+								<property name="Content-Type"       value= "application/json"/>
+								<property name="ENDPOINT_URL" 		value="http://10.73.74.140:8080/FAPRestV01/rest/WidgetData/"/>
+								<property name="HOST_ROUTE_NAME" value="ANALYTICS_ROUTE" />
+								<property name="ANALYTICS_ROUTE_CIRCUITBREAKER_REQUESTVOLUME_THRESHOLD" value="2" />
+								<property name="ANALYTICS_ROUTE_CIRCUITBREAKER_SLEEP_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ANALYTICS_ROUTE_EXECUTIONTIMEOUT_IN_MILLISECONDS" value="99999" />
+								<property name="ANALYTICS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWBUCKETS" value="10" />
+								<property name="ANALYTICS_ROUTE_METRICSROLLING_STATISTICAL_WINDOWINMILLISECONDS" value="100000" />
+								<property name="ANALYTICS_ROUTE_CIRCUITBREAKER_ERROR_THRESHOLDPERCENTAGE" value="60" />
+							</properties>
+							</propertyConfig>
+						</routeConfig>
+					</routeConfigList>
+					<propertyConfig>
+						<properties>
+							<property name="retryCount" value="1"/>
+							<property name="TimeOut" value="10000000"/>
+						</properties>
+					</propertyConfig>
+				</hostConfig>
+						
+			</hostConfigList>
+		</implementationConfig>
+	</implementationConfigList>
+</HIFConfig>

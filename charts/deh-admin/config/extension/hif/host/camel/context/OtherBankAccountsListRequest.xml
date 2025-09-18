@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans                     http://www.springframework.org/schema/beans/spring-beans.xsd                      http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd             http://camel.apache.org/schema/spring            http://camel.apache.org/schema/spring/camel-spring.xsd">
+	<!-- import the routes from another XML file -->
+
+	<camelContext errorHandlerRef="noErrorHandler"
+		xmlns="http://camel.apache.org/schema/spring"
+		id="OtherBankAccountsListRequest">
+		<routeContextRef ref="FIHostConfig" />
+		<endpoint id="OtherBankAccountsListRequestjavatoxml"
+			uri="dozer:otherBankAccountsListjavatoxml?sourceModel=com.infosys.ebanking.hif.camel.accounts1115.beans.OtherBankAccountsMessage&amp;targetModel=com.infosys.ebanking.hif.camel.accounts1115.transformation.request.otherbankaccountslist.FIXML&amp;marshalId=otherBankAccountsListRequestjavatoxmlJaxb&amp;mappingFile=file:#{camelResourceLoader.getTransformation('OtherBankAccountsListRequestTransformation.xml')}" />
+		<endpoint id="OtherBankAccountsListRequestxmltojava"
+			uri="dozer:otherBankAccountsListxmltojava?sourceModel=com.infosys.ebanking.hif.camel.accounts1115.transformation.response.otherbankaccountslist.FIXML&amp;targetModel=com.infosys.ebanking.hif.camel.accounts1115.beans.OtherBankAccountsMessage&amp;unmarshalId=otherBankAccountsListRequestxmltojavaJaxb&amp;mappingFile=file:#{camelResourceLoader.getTransformation('OtherBankAccountsListResponseTransformation.xml')}" />
+		<dataFormats>
+			<jaxb
+				contextPath="com.infosys.ebanking.hif.camel.accounts1115.transformation.request.otherbankaccountslist"
+				id="otherBankAccountsListRequestjavatoxmlJaxb" />
+			<jaxb
+				contextPath="com.infosys.ebanking.hif.camel.accounts1115.transformation.response.otherbankaccountslist"
+				id="otherBankAccountsListRequestxmltojavaJaxb" />
+		</dataFormats>
+		<route id="OtherBankAccountsListRequestRoute">
+			<from id="OtherBankAccountsListRequest_from1"
+				uri="direct:OtherBankAccountsListRequest" />
+			<setProperty
+				id="OtherBankAccountsListRequest_setProperty1"
+				name="febaCamelTransactionContext">
+				<simple>${body}</simple>
+			</setProperty>
+			<onException
+				id="OtherBankAccountsListRequest_onException1">
+				<exception>java.io.IOException</exception>
+				<redeliveryPolicy maximumRedeliveries="1"
+					redeliveryDelay="5000" />
+			</onException>
+
+			<process id="OtherBankAccountsListRequest_process1"
+				ref="otherBankAccountsListRequestProcessor" />
+			<to id="OtherBankAccountsListRequest_to2"
+				uri="ref:OtherBankAccountsListRequestjavatoxml" />
+			<convertBodyTo charset="UTF-8"
+				id="OtherBankAccountsListRequest_convertBodyTo1"
+				type="java.lang.String" />
+			<process
+				id="OtherBankAccountsListRequest_request_response_logger"
+				ref="camelHTTPRequestLogger" />
+			<to id="OtherBankAccountsListRequest_to1_from2"
+				uri="direct:callAccountsHost" />
+			<convertBodyTo charset="UTF-8"
+				id="OtherBankAccountsListRequest_convertBodyTo2"
+				type="java.lang.String" />
+			<process
+				id="OtherBankAccountsListRequest_response_request_logger"
+				ref="camelHTTPResponseLogger" />
+			<to id="OtherBankAccountsListRequest_to3"
+				uri="ref:OtherBankAccountsListRequestxmltojava" />
+			<process id="OtherBankAccountsListRequest_process2"
+				ref="otherBankAccountsListResponseProcessor" />
+		</route>
+	</camelContext>
+	<bean
+		class="com.infosys.ebanking.hif.camel.accounts1115.processor.OtherBankAccountsListRequestProcessor"
+		id="otherBankAccountsListRequestProcessor" />
+	<bean
+		class="com.infosys.ebanking.hif.camel.accounts1115.processor.OtherBankAccountsListResponseProcessor"
+		id="otherBankAccountsListResponseProcessor" />
+<bean id="noErrorHandler" class="org.apache.camel.builder.NoErrorHandlerBuilder"/>
+</beans>

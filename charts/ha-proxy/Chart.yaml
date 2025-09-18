@@ -1,0 +1,7 @@
+# Copyright (c) 2020 EdgeVerve Systems Limited
+
+apiVersion: v1
+appVersion: "11.15"
+description:  Helm charts for Channel Applications
+name: ha-proxy
+version: 1.1.0

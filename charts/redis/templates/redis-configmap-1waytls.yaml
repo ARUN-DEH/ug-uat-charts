@@ -1,0 +1,307 @@
+{{- if (eq .Values.deploy true) -}}
+{{- if (eq .Values.tls.enabled true) -}}
+{{- if (eq .Values.tls.mtls false) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-configmap
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+{{ if (eq .Values.ha.enabled false) }}
+    app.kubernetes.io/component: redis-ha
+{{- else }}
+    app.kubernetes.io/component: redis
+{{- end }}
+data:
+  redis.conf: |
+{{ tpl (.Files.Get "config/redis.conf") . | nindent 4 }}
+
+  sentinel.conf: |
+{{ tpl (.Files.Get "config/sentinel.conf") . | nindent 4 }}
+
+  live_tls.sh: |
+    #!/bin/sh
+    if [ "$(redis-cli -p $1 -a $AUTH --user $2 --tls --cacert /data/certs/ca-crt.pem ping)" != "PONG" ]; then
+       exit 1
+    fi
+   
+  ready_tls.sh: |
+    #!/bin/sh
+    if [ "$(redis-cli -p $1 -a $AUTH --user $2 --tls --cacert /data/certs/ca-crt.pem ping)" != "PONG" ]; then
+       exit 1
+    fi
+
+{{ if (eq .Values.ha.enabled true) }}     
+  sentinel_live_tls.sh: |
+    #!/bin/sh
+    if [ "$(redis-cli -p $1 -a $SENTINEL_AUTH --user $2 --tls --cacert /data/certs/ca-crt.pem ping)" != "PONG" ]; then
+       exit 1
+    fi
+   
+  sentinel_ready_tls.sh: |
+    #!/bin/sh
+    if [ "$(redis-cli -p $1 -a $SENTINEL_AUTH --user $2 --tls --cacert /data/certs/ca-crt.pem ping)" != "PONG" ]; then
+       exit 1
+    fi
+{{ end }}
+
+  init.sh: |
+    #!/bin/sh
+    #set -x
+    echo "Hostname is ${HOSTNAME}"
+    DATA_FOLDER=/data
+    MASTER_GROUP={{ .Values.ha.masterGroupName }}
+    REDIS_CONF=${DATA_FOLDER}/redis.conf
+    cp /init-config/redis.conf ${REDIS_CONF}
+    STATEFULSET_ORDINAL="${HOSTNAME##*-}"
+    SECONDS=0
+    announceIP="$(getent hosts {{ .Values.name }}-announce-${STATEFULSET_ORDINAL} | awk '{print $1}')" 
+    if [ -z ${announceIP} ]; then
+        echo "Unable to find announce IP for this replica"
+    fi
+    retryUntilNotEmpty() {
+        command="${1}"
+        timeout="${2}"
+        msg="${3}"
+        while [[ "${SECONDS}" -lt "${timeout}" ]]
+        do
+          val=$(timeout 10 ${command})
+          if [[ ! -z "$val" ]]; then             
+            echo "$val"
+            return
+          fi
+          sleep 2
+        done
+        exit 0
+    }
+
+    retryUntilValue() {
+        command="${1}"
+        timeout="${2}"
+        exp="${3}"
+        msg="${4}"
+        while [[ "${SECONDS}" -lt "${timeout}" ]]
+        do
+            val=$(timeout 10 ${command})
+            if [[ "${val}" == "${exp}" ]]; then
+               echo "true"
+               return
+            fi
+            sleep 2
+        done
+        echo "false"
+    }
+
+
+{{ if (eq .Values.ha.enabled true) }}   
+
+    function setupDefaultMaster() {
+
+       if [ "$STATEFULSET_ORDINAL" = "0" ]; then
+         echo "Setting up default master"        
+         echo "replica-announce-ip ${announceIP} " >> "$REDIS_CONF"
+      else
+         echo "Setting up default master"        
+         masterIP="$(getent hosts {{ .Values.name }}-announce-0 | awk '{print $1}')" 
+         #masterResolved=$(retryUntilNotEmpty "${command}" 60)
+         #masterIP="$(echo ${masterResolved} | awk '{print $1}')"
+         if [ ! -z ${masterIP} ]; then
+           echo "replicaof ${masterIP} {{ .Values.redis.port }}" >> "$REDIS_CONF"
+         else
+           echo "Unable to identify default master.."
+           exit 1
+         fi 
+
+         echo "replica-announce-ip ${announceIP} " >> "$REDIS_CONF"
+      
+      fi      
+
+    }
+
+    echo "Checking sentinel for available master..."
+
+    if  [ $(redis-cli --tls --cacert /data/certs/ca-crt.pem -h {{ .Values.name }}-sentinel.${NAMESPACE}.svc -p {{ .Values.sentinel.port }} -a ${SENTINEL_AUTH} --user {{ .Values.ha.sentinelACLUser }} ping |grep "PONG" | wc -w) = "1" ]; then
+      masterIP=$(redis-cli --tls --cacert /data/certs/ca-crt.pem -h {{ .Values.name }}-sentinel.${NAMESPACE}.svc -p {{ .Values.sentinel.port }} -a ${SENTINEL_AUTH} --user {{ .Values.ha.sentinelACLUser }} SENTINEL get-master-addr-by-name ${MASTER_GROUP} | head -n1)
+      echo "Received master from sentinel ${masterIP}" 
+      if [[ "${announceIP}" == "${masterIP}" ]]; then 
+           echo "replica-announce-ip ${announceIP} " >> "$REDIS_CONF"
+      else 
+      pingCommand="redis-cli --tls --cacert /data/certs/ca-crt.pem -h ${masterIP} -p {{ .Values.redis.port }} -a $AUTH --user {{ .Values.masterACLUser }} ping"
+      retVal=$(retryUntilValue "${pingCommand}" 30 "PONG") 
+      if [[ "${retVal}" == "true" ]]; then
+           echo "replicaof $masterIP {{ .Values.redis.port }}" >> "$REDIS_CONF"
+           echo "replica-announce-ip ${announceIP} " >> "$REDIS_CONF"
+      else          
+           echo "Unable to failover even after $FAILOVER_TIMEOUT. Quorum is lost"
+           echo "Requesting manual failover..."
+           failOverResponse=$(redis-cli --tls --cacert /data/certs/ca-crt.pem -h {{ .Values.name }}-sentinel.${NAMESPACE}.svc -p {{ .Values.sentinel.port }} -a ${SENTINEL_AUTH} --user {{ .Values.ha.sentinelACLUser }} SENTINEL failover {{ .Values.ha.masterGroupName }})
+           #echo "echo failover value: $failOverResponse"
+           if echo "$failOverResponse" | grep -q "NOGOODSLAVE"
+           then
+              setupDefaultMaster
+           else
+           masterIP=$(redis-cli --tls --cacert /data/certs/ca-crt.pem -h {{ .Values.name }}-sentinel.${NAMESPACE}.svc -p {{ .Values.sentinel.port }} -a ${SENTINEL_AUTH} --user {{ .Values.ha.sentinelACLUser }} SENTINEL get-master-addr-by-name ${MASTER_GROUP} | head -n1)
+           echo "Received master from sentinel ${masterIP}" 
+           if [[ "${announceIP}" != "${masterIP}" ]]; then 
+
+           pingCommand="redis-cli --tls --cacert /data/certs/ca-crt.pem -h ${masterIP} -p {{ .Values.redis.port }} -a $AUTH --user {{ .Values.masterACLUser }} ping"
+           retVal=$(retryUntilValue "${pingCommand}" 30 "PONG")
+           if [[ "${retVal}" == "false" ]]; then 
+              echo "Quorum lost"
+              exit 0
+           else
+              echo "replicaof $masterIP {{ .Values.redis.port }}" >> "$REDIS_CONF"
+              echo "replica-announce-ip ${announceIP} " >> "$REDIS_CONF"
+           fi
+           fi 
+           fi
+      fi
+    fi
+    else
+      # If it reaches here its because of the sentinels not up
+      # In that case mark the first  as master and proceed
+      echo "Setting up default master"  
+      setupDefaultMaster
+    fi  
+
+
+{{ end }}     
+    echo "user {{ .Values.masterACLUser }} on >${AUTH} ~* &* +@write +@read -@dangerous -SPOP -RENAME -EVAL -MEMORY +CLIENT +SREM +PSUBSCRIBE +PING +info" >> "$REDIS_CONF"
+{{ if (eq .Values.ha.enabled true) }}   
+    echo "masteruser {{ .Values.ha.replicaACLUser }} ">> "$REDIS_CONF" 
+    echo "masterauth ${REPLICA_AUTH} ">> "$REDIS_CONF" 
+    echo "user {{ .Values.ha.replicaACLUser }} on >${REPLICA_AUTH} +psync +replconf +ping " >> "$REDIS_CONF" 
+    echo "user {{ .Values.ha.sentinelACLUser }} on >${SENTINEL_AUTH} +@admin +@connection ~* +info +client +subscribe +publish +ping +acl ">> "$REDIS_CONF" 
+{{ end }}
+    #cat "$REDIS_CONF" 
+    redis-server $REDIS_CONF
+    
+  init-sentinel.sh: |
+    #!/bin/sh
+    #set -x
+ 
+    echo "Hostname is ${HOSTNAME}"
+    DATA_FOLDER=/data
+    SENTINEL_CONF=${DATA_FOLDER}/redis.conf
+    FAILOVER_TIMEOUT=20
+    MASTER_GROUP={{ .Values.ha.masterGroupName }}
+    STATEFULSET_ORDINAL="${HOSTNAME##*-}"
+    cp /init-config/sentinel.conf ${SENTINEL_CONF}
+
+    SECONDS=0
+
+    retryUntilNotEmpty() {
+          command="${1}"
+        timeout="${2}"
+        msg="${3}"
+        while [[ "${SECONDS}" -lt "${timeout}" ]]
+        do
+          val=$(timeout 10 ${command})
+          if [[ ! -z "$val" ]]; then
+             echo "$val"
+             return
+          fi
+          sleep 2
+        done
+        echo $msg
+        exit 0
+    }
+    
+    retryUntilValue() {
+        
+        command="${1}"
+        timeout="${2}"
+        exp="${3}"
+        msg="${4}"
+        while [[ "${SECONDS}" -lt "${timeout}" ]]
+        do
+            val=$(timeout 10 ${command})
+            if [[ "${val}" == "${exp}" ]]; then
+               echo "true"
+               return
+            fi
+        done
+        echo "false"
+    }
+
+    function setupDefaultMaster() {
+
+       if [ "$STATEFULSET_ORDINAL" = "0" ]; then
+         echo "Setting up default master"        
+         command="getent hosts {{ .Values.name }}-announce-0" 
+         masterResolved=$(retryUntilNotEmpty "${command}" 60)
+         masterIP="$(echo ${masterResolved} | awk '{print $1}')"
+         if [ ! -z ${masterIP} ]; then
+           sed -i "s/MASTER_IP/${masterIP}/" "$SENTINEL_CONF"
+         else
+           echo "Unable to identify default master.."
+           exit 1
+         fi      
+      else
+         echo "Setting up default master"        
+         command="getent hosts {{ .Values.name }}-announce-0" 
+         masterResolved=$(retryUntilNotEmpty "${command}" 60)
+         masterIP="$(echo ${masterResolved} | awk '{print $1}')"
+         if [ ! -z ${masterIP} ]; then
+           sed -i "s/MASTER_IP/${masterIP}/" "$SENTINEL_CONF"
+         else
+           echo "Unable to identify default master.."
+           exit 1
+         fi      
+      fi      
+
+    }
+
+{{ if (eq .Values.ha.enabled true) }}   
+    if  [ $(redis-cli --tls --cacert /data/certs/ca-crt.pem -h {{ .Values.name }}-sentinel.${NAMESPACE}.svc -p {{ .Values.sentinel.port }} -a ${SENTINEL_AUTH} --user {{ .Values.ha.sentinelACLUser }} ping |grep "PONG" | wc -w) = "1" ]; then
+      masterIP=$(redis-cli --tls --cacert /data/certs/ca-crt.pem -h {{ .Values.name }}-sentinel.${NAMESPACE}.svc -p {{ .Values.sentinel.port }} -a ${SENTINEL_AUTH} --user {{ .Values.ha.sentinelACLUser }} SENTINEL get-master-addr-by-name ${MASTER_GROUP} | head -n1)
+      echo "Received master from sentinel ${masterIP}" 
+      pingCommand="redis-cli --tls --cacert /data/certs/ca-crt.pem -h ${masterIP} -p {{ .Values.redis.port }} -a $AUTH --user {{ .Values.masterACLUser }} ping"
+      retVal=$(retryUntilValue "${pingCommand}" 30 "PONG")
+
+      if [[ "${retVal}" == "true" ]]; then
+           sed -i "s/MASTER_IP/${masterIP}/" "$SENTINEL_CONF"
+      else          
+           echo "Unable to failover even after $FAILOVER_TIMEOUT. Quorum is lost"
+           echo "Requesting manual failover..."
+           failOverResponse=$(redis-cli --tls --cacert /data/certs/ca-crt.pem -h {{ .Values.name }}-sentinel.${NAMESPACE}.svc -p {{ .Values.sentinel.port }} -a ${SENTINEL_AUTH} --user {{ .Values.ha.sentinelACLUser }} SENTINEL failover {{ .Values.ha.masterGroupName }})
+           #echo "echo failover value: $failOverResponse"
+           if echo "$failOverResponse" | grep -q "NOGOODSLAVE"
+           then
+              setupDefaultMaster
+           else
+             masterIP=$(redis-cli --tls --cacert /data/certs/ca-crt.pem -h {{ .Values.name }}-sentinel.${NAMESPACE}.svc -p {{ .Values.sentinel.port }} -a ${SENTINEL_AUTH} --user {{ .Values.ha.sentinelACLUser }} SENTINEL get-master-addr-by-name ${MASTER_GROUP} | head -n1)
+             echo "Received master from sentinel ${masterIP}" 
+             pingCommand="redis-cli --tls --cacert /data/certs/ca-crt.pem -h ${masterIP} -p {{ .Values.redis.port }} -a $AUTH --user {{ .Values.masterACLUser }} ping"
+             retVal=$(retryUntilValue "${pingCommand}" 30 "PONG")
+             if [[ "${retVal}" == "false" ]]; then 
+               echo "Quorum lost"
+               exit 0
+             else
+                sed -i "s/MASTER_IP/${newMaster}/" "$SENTINEL_CONF"   
+             fi
+           fi
+      fi
+    else
+      # If it reaches here its because of the sentinels not up
+      # In that case mark the first  as master and proceed
+      echo "Setting up default master"  
+      setupDefaultMaster
+    fi  
+    
+{{ end }}
+     
+    echo "sentinel auth-user ${MASTER_GROUP} {{ .Values.ha.sentinelACLUser }}" >> "$SENTINEL_CONF"
+    echo "sentinel auth-pass ${MASTER_GROUP}  ${SENTINEL_AUTH}" >> "$SENTINEL_CONF"
+    echo "sentinel sentinel-user {{ .Values.ha.sentinelACLUser }}" >> "$SENTINEL_CONF"
+    echo "sentinel sentinel-pass ${SENTINEL_AUTH}" >> "$SENTINEL_CONF"
+    echo "user {{ .Values.ha.sentinelACLUser }} on >${SENTINEL_AUTH} +@admin +@connection ~* +info +client +subscribe +publish +ping +sentinel">> "$SENTINEL_CONF" 
+    #cat "$SENTINEL_CONF"
+    redis-sentinel $SENTINEL_CONF
+{{- end -}}
+{{- end -}}
+{{- end -}}

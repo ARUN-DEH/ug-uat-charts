@@ -1,0 +1,26 @@
+[ req ]
+default_md = sha256
+prompt = no
+req_extensions = req_ext
+distinguished_name = req_distinguished_name
+[ req_distinguished_name ]
+commonName = *.bank.com
+countryName = IN
+stateOrProvinceName = Karnataka
+localityName = Bengaluru
+organizationName = Edgeverve
+organizationalUnitName = Finacle
+[ req_ext ]
+basicConstraints=CA:TRUE
+subjectAltName = @alt_names
+[ alt_names ]
+DNS.0 = authentication
+DNS.1 = deh-admin
+DNS.2 = deh
+DNS.3 = directbanking
+DNS.4 = limits
+DNS.5 = oauth
+DNS.6 = configserver
+DNS.7 = enterprise-consent
+DNS.8 = *.apps.evoc.evoc.local
+DNS.9 = fomb

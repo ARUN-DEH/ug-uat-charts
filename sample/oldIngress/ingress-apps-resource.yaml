@@ -1,0 +1,82 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+    name: {{ .Values.name }}-{{.Release.Namespace}}-apps
+    namespace: {{ .Release.Namespace }}
+spec:
+    tls:
+        {{- if (eq .Values.tls.enabled true) }}
+        - hosts:
+          - {{ .Values.hostname }}
+          secretName: {{ .Values.name }}-apps-secret
+        {{- end }}  
+    rules:
+        - host: {{ .Values.hostname }}
+          http:
+              paths:
+                  - path: /deh
+                    backend:
+                        serviceName: deh
+                        servicePort: {{ .Values.ports.http }}
+                  - path: /dehadmin
+                    backend:
+                        serviceName: deh-admin
+                        servicePort: {{ .Values.ports.http }}
+                  - path: /auth
+                    backend:
+                        serviceName: authentication
+                        servicePort: {{ .Values.ports.http }}
+                  - path: /directbanking
+                    backend:
+                        serviceName: directbanking
+                        servicePort: {{ .Values.ports.http }}
+                  - path: /limits
+                    backend:
+                        serviceName: limits
+                        servicePort: {{ .Values.ports.http }}
+                  - path: /openauth
+                    backend:
+                        serviceName: oauth
+                        servicePort: {{ .Values.ports.http }}
+                  - path: /SwaggerWar
+                    backend:
+                        serviceName: swagger-ui
+                        servicePort: 19100
+                  - path: /enterprise-consent
+                      backend:
+                        serviceName: enterprise-consent
+                        servicePort: { { .Values.ports.http } }
+                  # - path: /basic-access-control-core-service
+                      # backend:
+                        # serviceName: basic-access-control-core-service
+                        # servicePort: { { .Values.ports.http } }
+                  # - path: /approvals-workflow-business-service-service
+                      # backend:
+                        # serviceName: approvals-workflow-business-service
+                        # servicePort: { { .Values.ports.http } }
+                   # - path: /approvals-workflow-core-service
+                      # backend:
+                        # serviceName: approvals-workflow-core-service
+                        # servicePort: { { .Values.ports.http } }
+                  # - path: /contextual-rules-business-service
+                      # backend:
+                        # serviceName: contextual-rules-business-service
+                        # servicePort: { { .Values.ports.http } }
+                  # - path: /contextual-rules-core-service
+                      # backend:
+                        # serviceName: contextual-rules-core-service
+                        # servicePort: { { .Values.ports.http } }
+                  # - path: /entitlements-business-service-service
+                      # backend:
+                        # serviceName: entitlements-business-service
+                        # servicePort: { { .Values.ports.http } }
+                  # - path: /transaction-request-store-service
+                      # backend:
+                        # serviceName: transaction-request-store-service
+                        # servicePort: { { .Values.ports.http } }
+                  # - path: /token-service
+                      # backend:
+                        # serviceName: token-service
+                        # servicePort: { { .Values.ports.http } }
+{{- end -}}

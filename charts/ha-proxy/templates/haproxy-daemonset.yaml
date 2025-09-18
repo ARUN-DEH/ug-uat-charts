@@ -1,0 +1,115 @@
+{{- if (eq .Values.deploy true) -}}
+{{ if (eq .Values.deployAsDaemonset true) }}
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:  
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: ha-proxy
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:        
+      annotations:
+        checksum/config1: {{ include (print $.Template.BasePath "/haproxy-configmap.yaml") . | sha256sum }}
+        checksum/secrets1: {{ include (print $.Template.BasePath "/haproxy-ssl-secrets.yaml") . | sha256sum }}
+      labels:
+        app.kubernetes.io/name: {{ .Values.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:  
+{{- if (eq .Values.deployOnTaggedNodes true) }}
+      nodeSelector:
+        tag: {{ .Values.nodeTag }}
+{{- end }}
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      imagePullSecrets:
+      -  name: {{ .Release.Name}}-regcred
+      containers:
+      - name: haproxy
+        image: "{{ .Values.haproxyImage.repository }}:{{ .Values.haproxyImage.tag }}"
+        imagePullPolicy: {{ .Values.haproxyImage.pullPolicy }}
+        env:
+{{- if .Values.env }}
+{{- tpl (toYaml .Values.env) . | nindent 8 -}}
+{{- end }}
+{{- if .Values.global}}
+{{- tpl (toYaml .Values.global.env) . | nindent 8 }}
+{{- end }}
+        command:
+        - "/bin/sh"
+        - "-ec" 
+        -  /bin/entrypoint.sh
+        ports:
+        - containerPort: 8081
+        - containerPort: 8080
+        - containerPort: 8443
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8888
+            scheme: HTTP
+          initialDelaySeconds: 15
+          periodSeconds: 30
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8888
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 5
+          successThreshold: 1 
+          failureThreshold: 3
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:   
+        - name: haproxy-config-volume
+          mountPath: /etc/haproxy/haproxy.cfg
+          subPath: haproxy.cfg
+        - name: haproxy-entrypoint-volume
+          mountPath: /bin/entrypoint.sh
+          readOnly: true
+          subPath: entrypoint.sh    
+        - name: haproxy-cert-volume
+          mountPath: /etc/ssl/certs
+        - name: haproxy-config
+          mountPath: /etc/haproxy
+        - name: haproxy-run
+          mountPath: /data
+      volumes:
+      - name: haproxy-config-volume
+        configMap:
+          name: {{ .Values.name }}-configmap
+      - name: haproxy-config
+        emptyDir: {}
+      - name: haproxy-run
+        emptyDir: {}
+      - name: haproxy-cert-volume
+        secret:
+          secretName: {{ .Values.name }}-ssl-secrets
+      - name: haproxy-entrypoint-volume
+        configMap:
+          defaultMode: 0777
+          name: {{ .Values.name }}-haproxy-entrypoint
+      - name: data
+        emptyDir: {}
+{{- end -}}
+{{- end -}}

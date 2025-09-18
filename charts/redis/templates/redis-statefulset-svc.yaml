@@ -1,0 +1,35 @@
+{{- if (eq .Values.deploy true) -}}
+{{- if (eq .Values.ha.enabled true) -}}
+{{- $values := . -}}
+{{- $version := .Release.version | quote -}}
+{{- $port := int .Values.redis.port -}}
+{{- $namespace := .Release.Namespace -}} 
+{{- $relName :=  .Release.Name -}}
+{{- $name :=  .Values.name -}}
+{{- range $i := until ( .Values.ha.replicaCount | int) }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-announce-{{ $i }}
+  namespace: {{ $namespace }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}-announce-{{ $i }}
+    app.kubernetes.io/instance: {{ $relName }}
+    app.kubernetes.io/version: {{ $version  | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: redis-ha
+spec:
+  type: ClusterIP
+  ports:
+  - name: redis
+    port: {{ $port }}
+    protocol: TCP
+    targetPort: redis
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $relName }}
+    statefulset.kubernetes.io/pod-name: {{ $name }}-{{ $i }}
+---
+{{- end -}}
+{{- end -}}
+{{- end -}}

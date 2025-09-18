@@ -1,0 +1,29 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+    name: {{ .Values.name }}-{{.Release.Namespace}}-infra
+    namespace: {{ .Release.Namespace }}
+spec: 
+    rules:
+        - host: kibana.{{ .Values.hostname }}
+          http:
+              paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: kibana
+                           port:
+                             number: 15601
+        - host: elasticsearch.{{ .Values.hostname }}
+          http:
+              paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                        service:
+                           name: es-client
+                           port:
+                             number: 9200
+{{- end -}}

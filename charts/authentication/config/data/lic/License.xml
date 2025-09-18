@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<GROUP name='FINACLEUBS' desc='' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="XSD.xsd">
+     <PARAM name='EB_CLIENT_ID' value='INM Bank'  desc='INM Bank'/>
+     <PARAM name='RELEASE_ID' value='11.5.2'  desc='11.5.2'/>
+     <PARAM name='EB_RELEASE_ID' value='11.5.2'  desc='11.5.2'/>
+     <PARAM name='NAMED_COMMON_USERS' value='70000' />
+     <PARAM name='NO_OF_ENTITIES' value='1' />
+     <PARAM name='IS_FINWATCHWIZ_INSTALLABLE' value='1' />
+     <PARAM name='IS_ODS_INSTALLABLE' value='1' />
+     <PARAM name='ODS_NO_OF_ACCOUNTS' value='70000' />
+     <PARAM name='ODS_NO_OF_CUSTOMERS' value='70000' />
+         <PARAM name='EB_NUM_RET_USERS' value='200' />
+         <PARAM name='EB_TOL_RET_USERS' value='0' />
+         <PARAM name='EB_NUM_CORPS' value='200' />
+         <PARAM name='EB_TOL_CORPS' value='0' />
+         <PARAM name='EB_NUM_CORP_USERS' value='200' />
+         <PARAM name='EB_TOL_CORP_USERS' value='0' />
+         <PARAM name='MB_NUM_RET_USERS' value='200' />
+         <PARAM name='MB_TOL_RET_USERS' value='0' />
+         <PARAM name='MB_NUM_CORP_USERS' value='200' />
+         <PARAM name='MB_TOL_CORP_USERS' value='0' />
+         <PARAM name='USER_LICENSE_APPLICABLE' value='Y' />
+         <PARAM name='PERPETUAL_LICENSE' value='Y' />
+         <PARAM name='EXPIRY_DATE' value='30-NOV-2023' />
+         <PARAM name='EB_TOLERANCE_DAYS' value='0' />
+         <PARAM name='EB_DT_TOLERANCE_PROVIDED' value='N' />
+         <PARAM name='EB_NUM_SME' value='100' />
+         <PARAM name='EB_TOL_SME' value='0' />
+         <PARAM name='EB_NUM_SME_USERS' value='50' />
+         <PARAM name='EB_TOL_SME_USERS' value='0' />
+         <PARAM name='MB_NUM_SME_USERS' value='500' />
+         <PARAM name='MB_TOL_SME_USERS' value='0' />
+         <PARAM name='SME_USERS_CAP' value='50' />
+
+
+     <ENTITY_ID name='UG' desc='UG'>
+         <PARAM name='NAMED_USERS' value='70000' />
+         <PARAM name='NAMED_CONCURRENT_USERS' value='70000' />
+         <PARAM name='WORKFLOW' value='Y' />
+         <SOLUTION name='I' desc='This Solution Node specifies the Internet Banking Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='7'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='INFRASTRUCTURE' desc='Infrastructure Common Services'>
+             <!--This is a mandatory field for enabling the License check for Infrastructure Common Services -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='USER' desc='User Module'>
+             <!--This is a mandatory field for enabling the License check for User Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ADMN' desc='Bank User Admin Module'>
+             <!--This is a mandatory field for enabling the License check for Bank User Admin Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BASIC' desc='Actionable Alerts'>
+             <!--This is a mandatory field for enabling the License check for Actionable Alerts -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ROCH' desc='Omni channel hub REST APIs module'>
+             <!--This is a mandatory field for enabling the License check for Omni channel hub REST APIs module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BTCH' desc='Batches'>
+             <!--This is a mandatory field for enabling the License check for Batches -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+         <SOLUTION name='S' desc='This Solution Node specifies the SMS Banking Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='6'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='INFRASTRUCTURE' desc='Infrastructure Common Services'>
+             <!--This is a mandatory field for enabling the License check for Infrastructure Common Services -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='USER' desc='User Module'>
+             <!--This is a mandatory field for enabling the License check for User Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ADMN' desc='Bank User Admin Module'>
+             <!--This is a mandatory field for enabling the License check for Bank User Admin Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BASIC' desc='Actionable Alerts'>
+             <!--This is a mandatory field for enabling the License check for Actionable Alerts -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ROCH' desc='Omni channel hub REST APIs module'>
+             <!--This is a mandatory field for enabling the License check for Omni channel hub REST APIs module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+         <SOLUTION name='O' desc='This Solution Node specifies the Open Banking Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='7'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='INFRASTRUCTURE' desc='Infrastructure Common Services'>
+             <!--This is a mandatory field for enabling the License check for Infrastructure Common Services -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='USER' desc='User Module'>
+             <!--This is a mandatory field for enabling the License check for User Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ADMN' desc='Bank User Admin Module'>
+             <!--This is a mandatory field for enabling the License check for Bank User Admin Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BASIC' desc='Actionable Alerts'>
+             <!--This is a mandatory field for enabling the License check for Actionable Alerts -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ROCH' desc='Omni channel hub REST APIs module'>
+             <!--This is a mandatory field for enabling the License check for Omni channel hub REST APIs module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+         <SOLUTION name='W' desc='This Solution Node specifies the WAP Banking Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='6'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='INFRASTRUCTURE' desc='Infrastructure Common Services'>
+             <!--This is a mandatory field for enabling the License check for Infrastructure Common Services -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='USER' desc='User Module'>
+             <!--This is a mandatory field for enabling the License check for User Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ADMN' desc='Bank User Admin Module'>
+             <!--This is a mandatory field for enabling the License check for Bank User Admin Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BASIC' desc='Actionable Alerts'>
+             <!--This is a mandatory field for enabling the License check for Actionable Alerts -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ROCH' desc='Omni channel hub REST APIs module'>
+             <!--This is a mandatory field for enabling the License check for Omni channel hub REST APIs module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+         <SOLUTION name='G' desc='This Solution Node specifies the J2ME Thick Client GPRS Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='6'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='INFRASTRUCTURE' desc='Infrastructure Common Services'>
+             <!--This is a mandatory field for enabling the License check for Infrastructure Common Services -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='USER' desc='User Module'>
+             <!--This is a mandatory field for enabling the License check for User Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ADMN' desc='Bank User Admin Module'>
+             <!--This is a mandatory field for enabling the License check for Bank User Admin Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BASIC' desc='Actionable Alerts'>
+             <!--This is a mandatory field for enabling the License check for Actionable Alerts -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ROCH' desc='Omni channel hub REST APIs module'>
+             <!--This is a mandatory field for enabling the License check for Omni channel hub REST APIs module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+         <SOLUTION name='T' desc='This Solution Node specifies the Browser Based GPRS Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='6'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='INFRASTRUCTURE' desc='Infrastructure Common Services'>
+             <!--This is a mandatory field for enabling the License check for Infrastructure Common Services -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='USER' desc='User Module'>
+             <!--This is a mandatory field for enabling the License check for User Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ADMN' desc='Bank User Admin Module'>
+             <!--This is a mandatory field for enabling the License check for Bank User Admin Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BASIC' desc='Actionable Alerts'>
+             <!--This is a mandatory field for enabling the License check for Actionable Alerts -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ROCH' desc='Omni channel hub REST APIs module'>
+             <!--This is a mandatory field for enabling the License check for Omni channel hub REST APIs module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+         <SOLUTION name='M' desc='This Solution Node specifies the J2ME Thick Client SMS Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='6'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='INFRASTRUCTURE' desc='Infrastructure Common Services'>
+             <!--This is a mandatory field for enabling the License check for Infrastructure Common Services -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='USER' desc='User Module'>
+             <!--This is a mandatory field for enabling the License check for User Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ADMN' desc='Bank User Admin Module'>
+             <!--This is a mandatory field for enabling the License check for Bank User Admin Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BASIC' desc='Actionable Alerts'>
+             <!--This is a mandatory field for enabling the License check for Actionable Alerts -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ROCH' desc='Omni channel hub REST APIs module'>
+             <!--This is a mandatory field for enabling the License check for Omni channel hub REST APIs module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+         <SOLUTION name='U' desc='This Solution Node specifies the USSD Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='6'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='INFRASTRUCTURE' desc='Infrastructure Common Services'>
+             <!--This is a mandatory field for enabling the License check for Infrastructure Common Services -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='USER' desc='User Module'>
+             <!--This is a mandatory field for enabling the License check for User Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ADMN' desc='Bank User Admin Module'>
+             <!--This is a mandatory field for enabling the License check for Bank User Admin Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BASIC' desc='Actionable Alerts'>
+             <!--This is a mandatory field for enabling the License check for Actionable Alerts -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ROCH' desc='Omni channel hub REST APIs module'>
+             <!--This is a mandatory field for enabling the License check for Omni channel hub REST APIs module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+         <SOLUTION name='P' desc='This Solution Node specifies the Wallet Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='5'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='INFRASTRUCTURE' desc='Infrastructure Common Services'>
+             <!--This is a mandatory field for enabling the License check for Infrastructure Common Services -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='USER' desc='User Module'>
+             <!--This is a mandatory field for enabling the License check for User Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='ADMN' desc='Bank User Admin Module'>
+             <!--This is a mandatory field for enabling the License check for Bank User Admin Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+             <MODULE name='BASIC' desc='Actionable Alerts'>
+             <!--This is a mandatory field for enabling the License check for Actionable Alerts -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+         <SOLUTION name='F' desc='This Solution Node specifies the Mobi Banker Channel'>
+             <PARAM name='IS_INSTALLABLE' value='1'/>
+             <PARAM name='TOT_NO_OF_FIN_TXN' value='100000000'/>
+             <PARAM name='NUM_OF_MODULES' value='1'/>
+
+             <MODULE name='BASIC' desc='Base Module'>
+             <!--This is a mandatory field for enabling the License check for Base Module -->
+                 <PARAM name='IS_INSTALLABLE' value='1'/>
+             </MODULE>
+
+         </SOLUTION>
+
+     </ENTITY_ID>
+
+</GROUP>
+

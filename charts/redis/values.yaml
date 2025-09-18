@@ -1,0 +1,47 @@
+# Copyright (c) 2019 EdgeVerve Systems Limited
+# Author: Joel Mariadsan
+
+# Defaul values for channels-deployment.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+version: "11.16"
+
+name: "redis"
+
+deploy: true 
+
+ha:
+  enabled: false
+  replicaCount: 3
+  masterGroupName: redis-cluster
+
+password: ""
+
+image:
+  repository: ""
+  tag: "5.0.3"
+  pullPolicy: IfNotPresent
+
+resources: {}
+#  limits:
+#    cpu: 100m
+#    memory: 128Mi
+#  requests:
+#    cpu: 100m
+#    memory: 128Mi
+
+redis:
+  port: 6381
+  conf: config/redis.conf
+  persistence:
+    enabled: false
+    storageClassName: "nfs"
+    size: 2Gi
+  
+sentinel:
+  port: 26381
+  conf: config/sentinel.conf
+  persistence:
+    enabled: false
+    storageClassName: "nfs"
+    size: 2Gi

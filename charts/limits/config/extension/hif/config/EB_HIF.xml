@@ -1,0 +1,4 @@
+<HIFConfig>
+	<includeConfig
+		fileNames="HIF_Host.xml|EB_HIF_Request.xml|HIF_10214_Message.xml|HIF_10217_RequestResolver.xml|HIF_ARCOT_Message.xml|HIF_10214WMS_Message.xml|EB_HIF_10216_WMS_Message.xml|HIF_10214_LQMG_Message.xml|HIF_CMIS_Message.xml|HIF_SADAD_BILLPYMNT_Message.xml|HIF_REMIT_Stubbed_Message.xml|HIF_FileUpload_Message.xml|HIF_FIM_Message.xml|HIF_CRP_Message.xml|HIF_1051FAS_Message.xml|HIF_10215_FACTORING_Message.xml|HIF_Ext_System_Message.xml|HIF_Analytics_System_Message.xml"/>
+</HIFConfig>

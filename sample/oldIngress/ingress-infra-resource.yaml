@@ -1,0 +1,23 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+    name: {{ .Values.name }}-{{.Release.Namespace}}-infra
+    namespace: {{ .Release.Namespace }}
+spec: 
+    rules:
+        - host: kibana.{{ .Values.hostname }}
+          http:
+              paths:
+                  - path: /
+                    backend:
+                        serviceName: kibana
+                        servicePort: 15601
+        - host: elasticsearch.{{ .Values.hostname }}
+          http:
+              paths:
+                  - path: /
+                    backend:
+                        serviceName: es-client
+                        servicePort: 9200
+{{- end -}}

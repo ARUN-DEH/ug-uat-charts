@@ -1,0 +1,64 @@
+# Copyright (c) 2019 EdgeVerve Systems Limited
+# Author: Joel Mariadsan
+
+# Default values for channels-deployment.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+version: "11.16"
+
+#Whether the application should be deployed
+deploy: true
+
+name: "authentication"
+
+replicaCount: 1
+
+contextName: "bank"
+
+image:
+  repository: "authentication"
+  tag: "11.16"
+  pullPolicy: Always
+
+# Service Type to expose
+service:
+  type: ClusterIP
+
+resources: {}
+#  limits:
+#    cpu: 100m
+#    memory: 512Mi
+#  requests:
+#    cpu: 100m
+#    memory: 512Mi
+
+appConfigurations:
+  - name: data
+    source: config/data
+    target: /opt/data
+  - name: external
+    source: config/ExternalConfig
+    target: /opt/ExternalConfig
+  - name: serverConf
+    source: config/conf
+    target: /opt/tomcat/conf
+
+appSecrets:
+  - name: external
+    source: secrets/ExternalConfig
+    target: /opt/ExternalConfig
+  - name: certs
+    source: secrets/certs
+    target: /opt/tomcat/conf/certs
+  - name: data
+    source: secrets/data
+    target: /opt/data
+
+
+tls:
+  # Whether SSL is enabled
+  enabled: false
+
+ports:
+  http: 9090
+  https: 9443

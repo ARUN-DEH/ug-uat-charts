@@ -1,0 +1,22 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-configmap
+  namespace: {{.Release.Namespace}}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}-configmap
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote}}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: {{ .Values.name }}
+data:
+{{- $files := .Files -}}
+{{- $root := . -}}
+{{- range .Values.appConfigurations -}}
+{{- $loc := printf "%s/*" .source -}}
+{{ range $path, $bytes := $files.Glob $loc }}
+{{- tpl (($files.Glob $path).AsConfig) $root | nindent 2 }}
+{{- end -}}
+{{- end -}}
+{{- end -}}

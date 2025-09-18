@@ -1,0 +1,8 @@
+# © 2019 EdgeVerve Systems Limited
+# Author: Joel Mariadsan
+
+apiVersion: v1
+appVersion: "11.16"
+description:  Helm charts for Channel Applications
+name: authentication
+version: 1.0.0

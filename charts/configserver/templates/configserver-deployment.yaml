@@ -1,0 +1,184 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:  
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: {{ .Values.name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+{{- if (eq .Values.global.istio.enabled true) }}
+        sidecar.istio.io/inject: "true"
+{{- if (eq .Values.global.istio.tls.enabled true) }}
+        sidecar.istio.io/rewriteAppHTTPProbers: "true"
+{{- end }}	
+{{- end }}
+        checksum/config: {{ include (print $.Template.BasePath "/configserver-configmap.yaml") . | sha256sum }}
+        checksum/config: {{ include (print $.Template.BasePath "/configserver-secrets.yaml") . | sha256sum }}
+      labels:
+        app.kubernetes.io/name: {{ .Values.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: {{ .Values.name }}
+    spec:
+{{- if .Values.global.serviceAccount }}
+      serviceAccount: {{ .Values.global.serviceAccount }}
+{{- end }}
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      imagePullSecrets:
+      - name: docker-registry-secret
+      containers:
+      - name: config-server
+        env:
+        - name: CONTEXT_NAME
+          value: {{ .Values.contextName }}
+{{- if .Values.env }}
+{{- tpl (toYaml .Values.env) . | nindent 8 -}}
+{{- end }}
+{{- if .Values.global}}
+{{- tpl (toYaml .Values.global.env) . | nindent 8 }}
+{{- end }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+{{- if (eq .Values.tls.enabled true) }}
+        - containerPort: {{ .Values.ports.https }}
+          protocol: TCP
+          name: https
+{{ else }}
+        - containerPort: {{ .Values.ports.http }}
+          protocol: TCP
+          name: http
+{{- end }}
+        volumeMounts:
+        - name: {{ .Values.name }}-secrets-volume
+          mountPath: /opt/repo/prod/deh/application.json
+          subPath:  deh-application.json
+        - name: {{ .Values.name }}-secrets-volume
+          mountPath: /opt/repo/prod/authentication/application.json
+          subPath:  authentication-application.json
+        - name: {{ .Values.name }}-secrets-volume
+          mountPath: /opt/repo/prod/enterprise-consent-management-ms/application.properties
+          subPath:  enterprise-consent-application.properties
+        - name: {{ .Values.name }}-secrets-volume
+          mountPath: /opt/repo/prod/batch/application.json
+          subPath:  batch-application.json
+        - name: {{ .Values.name }}-secrets-volume
+          mountPath: /opt/repo/prod/directbanking/application.json
+          subPath:  directbanking-application.json
+        - name: {{ .Values.name }}-secrets-volume
+          mountPath: /opt/repo/prod/limits/application.json
+          subPath:  limits-application.json
+        - name: {{ .Values.name }}-secrets-volume
+          mountPath: /opt/repo/prod/oauth/application.json
+          subPath:  oauth-application.json
+        - name: {{ .Values.name }}-secrets-volume
+          mountPath: /opt/repo/prod/application.json
+          subPath:  common-application.json
+{{- $files := .Files }}
+{{- range .Values.appConfigurations}}
+{{- $root := . }}
+{{- $folder := printf "%s/*" .source }}
+{{- range $path, $bytes :=  $files.Glob $folder }}
+        - name: configserver-config-volume
+          mountPath: {{ $root.target}}/{{ base $path }}
+          subPath:  {{ base $path }}
+{{- end }}
+{{- end }}
+{{- $files := .Files }}
+{{- range .Values.appSecrets}}
+{{- $root := . }}
+{{- $folder := printf "%s/*" .source }}
+{{- range $path, $bytes :=  $files.Glob $folder }}
+        - name: configserver-secrets-volume
+          mountPath: {{ $root.target}}/{{ base $path }}
+          subPath:  {{ base $path }}
+{{- end }}
+{{- end }}
+{{- if (eq .Values.tls.mtls false) }} 
+        livenessProbe:
+          httpGet:
+            path: /{{ .Values.contextName }}/actuator/health
+{{- if (eq .Values.tls.enabled true) }}
+            port: {{ .Values.ports.https }}
+            scheme: HTTPS
+{{ else }}
+            port: {{ .Values.ports.http }}
+            scheme: HTTP
+{{- end }}
+#https://stackoverflow.com/questions/33484942/how-to-use-basic-authentication-in-a-http-liveness-probe-in-kubernetes
+            httpHeaders:
+            - name: Authorization
+              value: Basic Y29uZmlndXNlcjpwYXNzd29yZA==
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 30
+          successThreshold: 1
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /{{ .Values.contextName }}/actuator/health
+{{- if (eq .Values.tls.enabled true) }}
+            port: {{ .Values.ports.https }}
+            scheme: HTTPS
+{{ else }}
+            port: {{ .Values.ports.http }}
+            scheme: HTTP
+{{- end }}
+#https://stackoverflow.com/questions/33484942/how-to-use-basic-authentication-in-a-http-liveness-probe-in-kubernetes
+            httpHeaders:
+            - name: Authorization
+              value: Basic Y29uZmlndXNlcjpwYXNzd29yZA==
+          initialDelaySeconds: 180
+          periodSeconds: 30
+          timeoutSeconds: 30
+          successThreshold: 1
+          failureThreshold: 3
+{{ else }}
+        livenessProbe:
+          exec:
+            command: ["/bin/sh", "/opt/tomcat/conf/mtls.sh"]
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 30
+          successThreshold: 1
+          failureThreshold: 3
+        readinessProbe:
+          tcpSocket:
+            port: {{ .Values.ports.https }}
+          initialDelaySeconds: 180
+          periodSeconds: 30
+          timeoutSeconds: 30
+          successThreshold: 1
+          failureThreshold: 3
+{{ end }}
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+      volumes:
+      - name: configserver-config-volume
+        configMap:
+          name: {{ .Values.name }}-configmap
+      - name: configserver-secrets-volume
+        secret:
+          secretName: {{ .Values.name }}-secrets
+          
+{{- end -}}

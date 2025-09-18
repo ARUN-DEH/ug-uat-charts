@@ -1,0 +1,119 @@
+{{- if (eq .Values.deploy true) -}}
+{{ if (eq .Values.deployAsDaemonset true) }}
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:  
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: nginx
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:        
+      annotations:
+        checksum/config1: {{ include (print $.Template.BasePath "/nginx-configmap.yaml") . | sha256sum }}
+        checksum/secrets1: {{ include (print $.Template.BasePath "/nginx-ssl-secrets.yaml") . | sha256sum }}
+      labels:
+        app.kubernetes.io/name: {{ .Values.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:  
+{{- if (eq .Values.deployOnTaggedNodes true) }}
+      nodeSelector:
+        tag: {{ .Values.nodeTag }}
+{{- end }}
+{{- if .Values.global.serviceAccount }}
+      serviceAccount: {{ .Values.global.serviceAccount }}
+{{- end }}
+      securityContext:
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+      imagePullSecrets:
+      -  name: {{ .Release.Name}}-regcred
+      containers:
+      - name: nginx
+        image: "{{ .Values.nginxImage.repository }}:{{ .Values.nginxImage.tag }}"
+        imagePullPolicy: {{ .Values.nginxImage.pullPolicy }}
+        command:
+        - "/bin/sh"
+        - "-ec" 
+        -  /bin/entrypoint.sh
+        env:
+          - name: NAMESPACE
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.namespace
+{{- if .Values.env }}
+{{- tpl (toYaml .Values.env) . | nindent 10 -}}
+{{- end }}
+{{- if .Values.global}}
+{{- tpl (toYaml .Values.global.env) . | nindent 10   }}
+{{- end }}
+        livenessProbe:
+          httpGet:
+            path: /health
+{{- if (eq .Values.tls.enabled true) }}
+            port: {{ .Values.ports.https }}
+            scheme: HTTPS
+{{ else }}
+            port: {{ .Values.ports.http }}
+            scheme: HTTP
+{{- end }}
+          initialDelaySeconds: 15
+          periodSeconds: 30
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+{{- if (eq .Values.tls.enabled true) }}
+            port: {{ .Values.ports.https }}
+            scheme: HTTPS
+{{ else }}
+            port: {{ .Values.ports.http }}
+            scheme: HTTP
+{{- end }}
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 5
+          successThreshold: 1 
+          failureThreshold: 3
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+        - name: nginx-config
+          mountPath: /tmp/initial/my_default.conf
+          subPath: my_default.conf
+        - name: nginx-cert-volume
+          mountPath: /etc/nginx/certs
+        - name: nginx-entrypoint-volume
+          mountPath: /bin/entrypoint.sh
+          readOnly: true
+          subPath: entrypoint.sh 
+      volumes:
+      - name: nginx-config
+        configMap:
+          defaultMode: 0777
+          name: nginx-configmap
+      - name: nginx-cert-volume
+        secret:
+          secretName: {{ .Values.name }}-ssl-secrets
+      - name: nginx-entrypoint-volume
+        configMap:
+          defaultMode: 0777
+          name: {{ .Values.name }}-nginx-entrypoint
+{{- end -}}
+{{- end -}}

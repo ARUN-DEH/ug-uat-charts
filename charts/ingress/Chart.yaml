@@ -1,0 +1,7 @@
+# © 2020 EdgeVerve Systems Limited
+
+apiVersion: v1
+appVersion: "11.15"
+description:  Helm charts for Ingress
+name: ingress
+version: 1.0.0

@@ -1,0 +1,46 @@
+# Copyright (c) 2019 EdgeVerve Systems Limited
+# Author: Joel Mariadsan
+
+# Default values for channels-deployment.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+version: "11.16"
+
+deploy: true
+
+name: "deh-batch"
+
+replicaCount: 1
+
+image:
+  repository: ""
+  tag: ""
+  pullPolicy: Always
+
+resources: {}
+#  limits:
+#    cpu: 100m
+#    memory: 512Mi
+#  requests:
+#    cpu: 100m
+#    memory: 512Mi
+
+appConfigurations:
+  - name: data
+    source: config/data
+    target: /opt/data
+  - name: external
+    source: config/ExternalConfig
+    target: /opt/ExternalConfig
+
+appSecrets:
+  - name: external
+    source: secrets/ExternalConfig
+    target: /opt/ExternalConfig
+  - name: secrets
+    source: secrets/data
+    target: /opt/data
+
+ports:
+  - http: 9090
+  - https: 9443

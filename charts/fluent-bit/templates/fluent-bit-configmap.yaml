@@ -1,0 +1,130 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-configmap
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: fluent-bit
+data:
+  # Configuration files: server, input, filters and output
+  # ======================================================
+  fluent-bit.conf: |
+    [SERVICE]
+        Flush         1
+        Log_Level     info
+        Daemon        off
+        Parsers_File  parsers.conf
+        HTTP_Server   On
+        HTTP_Listen   0.0.0.0
+        HTTP_Port     2020
+
+    @INCLUDE input-redis.conf
+    @INCLUDE input-redis-sentinel.conf
+    @INCLUDE filter-kubernetes.conf
+    @INCLUDE output-graylog.conf
+
+  input-deh.conf: |
+    [INPUT]
+        Name              tail
+        Tag               kube.*
+        Path              /var/log/containers/deh*{{ .Release.Namespace }}*.log
+        Parser            docker
+        DB                /var/log/flb_kube4.db
+        Mem_Buf_Limit     5MB
+        Skip_Long_Lines   On
+        Refresh_Interval  10
+
+  input-redis.conf: |
+    [INPUT]
+        Name              tail
+        Tag               kube.*
+        Path              /var/log/containers/redis*{{ .Release.Namespace }}*.log
+        Parser            docker
+        DB                /var/log/flb_kube2.db
+        Mem_Buf_Limit     5MB
+        Skip_Long_Lines   On
+        Refresh_Interval  10
+
+  input-redis-sentinel.conf: |
+    [INPUT]
+        Name              tail
+        Tag               kube.*
+        Path              /var/log/containers/redis-sentinel*{{ .Release.Namespace }}*.log
+        Parser            docker
+        DB                /var/log/flb_kube3.db
+        Mem_Buf_Limit     5MB
+        Skip_Long_Lines   On
+        Refresh_Interval  10
+
+  filter-kubernetes.conf: |
+    [FILTER]
+        Name                 kubernetes
+        Match                kube.*
+        Kube_URL             https://kubernetes.default.svc.cluster.local:443
+        Merge_Log            On
+        K8S-Logging.Parser   On
+        K8S-Logging.Exclude  On
+    
+    # ${HOSTNAME} returns the host name.
+    # But Fluentbit runs in a container. So, it is not meaningful.
+    # Instead, copy the host name from the Kubernetes object.
+    [FILTER]
+        Name nest
+        Match *
+        Operation lift
+        Nested_under kubernetes
+    
+    # Rename and add fields to be valid against the GELF format.
+    # See http://docs.graylog.org/en/2.5/pages/gelf.html
+    # Keep the "time" field, as it is not a timestamp.
+    [FILTER]
+        Name modify
+        Match *
+    #   Rename log short_message
+        Remove docker_id
+        Remove pod_id
+    # Remove useless fields
+    [FILTER]
+        Name record_modifier
+        Match *
+        Remove_key annotations
+        Remove_key labels
+
+  output-graylog.conf: |
+    [OUTPUT]
+        Name          gelf
+        Match         kube.*
+        Host          graylog-logging
+        Port          12201
+        Mode          udp
+        Gelf_Short_Message_Key log
+
+  parsers.conf: |
+    [PARSER]
+        Name   json
+        Format json
+        Time_Key time
+        Time_Format %d/%b/%Y:%H:%M:%S %z
+
+    [PARSER]
+        Name        docker
+        Format      json
+        Time_Key    time
+        Time_Format %Y-%m-%dT%H:%M:%S.%L
+        Time_Keep   On
+        # Command      |  Decoder | Field | Optional Action
+        # =============|==================|=================
+        Decode_Field_As   escaped_utf8   log   do_next
+
+    [PARSER]
+        Name        syslog
+        Format      regex
+        Regex       ^\<(?<pri>[0-9]+)\>(?<time>[^ ]* {1,2}[^ ]* [^ ]*) (?<host>[^ ]*) (?<ident>[a-zA-Z0-9_\/\.\-]*)(?:\[(?<pid>[0-9]+)\])?(?:[^\:]*\:)? *(?<message>.*)$
+        Time_Key    time
+        Time_Format %b %d %H:%M:%S
+{{- end -}}

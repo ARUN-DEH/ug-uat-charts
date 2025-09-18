@@ -1,0 +1,15 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-configmap
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}-configmap
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: ha-proxy
+data:
+{{- (.Files.Glob "ha-proxy-config/*").AsConfig | nindent 2 }}
+{{- end -}}

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<metricConfig>
+	<Params name="metricSetup">
+		<Param name="ENABLE_METRICS" value="Y" />
+		<Param name="QUERY_DISPLAY_ENABLED" value="N" />
+	</Params>
+	<Params name="reporters">
+		<Param name="DW_METRIC_GRAYLOG_REPORTER"
+			value="com.infosys.feba.framework.common.metrics.reporters.FebaDropWizardGrayLogReporter"
+			enable="Y" />
+	</Params>
+	
+	<Params name="DW_METRIC_GRAYLOG_REPORTER">
+		<Param name="GRAYLOG_METRICS_PERSIST_DB_HOST" value="graylog-metrics" />
+		<Param name="GRAYLOG_METRICS_PERSIST_DB_PORT" value="12202" />
+		<Param name="SOURCE" value="OCH" />
+	</Params>
+</metricConfig>

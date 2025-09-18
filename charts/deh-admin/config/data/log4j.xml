@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration
+	packages="com.infosys.feba.framework.common.logging.log4j.appender,biz.paluch.logging.gelf.log4j2,com.mask.logs">
+	<Properties>
+    	<Property name="APP_NODE_ID">atharva</Property>
+  	</Properties>
+	<Appenders>
+		<!-- <Gelf name="gelf"  graylogHost="udp:192.168.99.100" graylogPort="12203" ignoreExceptions="false" extractStackTrace="true">
+            <Field name="timestamp" pattern="%d{dd MMM yyyy HH:mm:ss,SSS}" />
+            <Field name="level" pattern="%level" />
+            <Field name="simpleClassName" pattern="%C{1}" />
+            <Field name="className" pattern="%C" />
+            <Field name="server" pattern="%host" />
+            <Field name="server.simple" pattern="%host{simple}" />
+            <Field name="server.fqdn" pattern="%host{fqdn}" />
+            <Field name="server.addr" pattern="%host{address}" />
+             <Field name="source" literal="OCH" />
+            <Field name="loggerName" pattern="%c" />
+            <Field name="mdcField1" mdc="mdcField1" />
+            <Field name="mdcField2" mdc="mdcField2" />
+         </Gelf> -->
+		
+		<RollingFile name="JSONRFatalFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/UG/FEBA_fatal.json" filePattern="/opt/log/${env:POD_NAME}/UG/FEBA_fatal.%d{dd-MM-yyyy-HH-mm}.json">
+            <JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+            <BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+        </RollingFile>
+		<Console name="ConsoleAppender$BANK_ID$" target="SYSTEM_OUT">
+			<JSONLayout compact="true" eventEol="true" objectMessageAsJsonObject="true"/>
+		</Console>
+		
+		<RollingFile name="JSONRErrorFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/UG/FEBA_error.json" filePattern="/opt/log/${env:POD_NAME}/UG/FEBA_error.%d{dd-MM-yyyy-HH-mm}.json">
+            <JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+            <BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+        </RollingFile>
+		
+		<RollingFile name="JSONRMessageFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/UG/FEBA_message.json" filePattern="/opt/log/${env:POD_NAME}/UG/FEBA_message.%d{dd-MM-yyyy-HH-mm}.json">
+            <JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+            <BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+        </RollingFile>
+		
+		<RollingFile name="JSONUserLevelFileAppender$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_User.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_User.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONEventLevelFileAppender$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_Event.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_Event.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONUserEventLevelFileAppender$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_User_Event.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_User_Event.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONUserHIFLevelFileAppender$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_User_hif.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_User_hif.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONRNAErrorFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_NA_error.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_NA_error.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONFGDebugFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FG.json" filePattern="/opt/log/${env:POD_NAME}/FG.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONRConfirmationFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/UG/FEBA_confirmation.json" filePattern="/opt/log/${env:POD_NAME}/UG/FEBA_confirmation.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONRDebugFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/UG/FEBA_debug.json" filePattern="/opt/log/${env:POD_NAME}/UG/FEBA_debug.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+        	<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONRHostMessageFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/UG/FEBA_hif.json" filePattern="/opt/log/${env:POD_NAME}/UG/FEBA_hif.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONRNAHostMessageFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_NA_hif.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_NA_hif.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONRRestMessageFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/UG/FEBA_rest.json" filePattern="/opt/log/${env:POD_NAME}/UG/FEBA_rest.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONRPerformanceInfoFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/UG/FEBA_PerformanceInfo.json" filePattern="/opt/log/${env:POD_NAME}/UG/FEBA_PerformanceInfo.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONRNAFatalFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_NAFatal.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_NAFatal.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONFEBASetupLogsAppender$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_Setup.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_Setup.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONRNADebugFile$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_NA_debug.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_NA_debug.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+		<RollingFile name="JSONFEBAEventsLogAppender$BANK_ID$" fileName="/opt/log/${env:POD_NAME}/FEBA_Events_Log.json" filePattern="/opt/log/${env:POD_NAME}/FEBA_Events_Log.%d{dd-MM-yyyy-HH-mm}.json">
+			<JSONLayout compact="false" eventEol="false" objectMessageAsJsonObject="true" stacktraceAsString="true"/>
+        	<BurstFilter level="DEBUG" rate="2" maxBurst="10"/>
+			<Policies><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+		</RollingFile>
+		
+	</Appenders>
+		
+	<Loggers>
+		
+		<Logger name="FEBAFatalLogger_$BANK_ID$" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" /> 
+			<AppenderRef ref="JSONRFatalFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBAErrorLogger_$BANK_ID$" additivity="true" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" /> 
+			<AppenderRef ref="JSONRErrorFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBAMessageLogger_$BANK_ID$" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" />
+			<AppenderRef ref="JSONRMessageFile$BANK_ID$" />
+		</Logger>
+
+		<Logger name="FEBAUserLogsLogger" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" /> 
+			<AppenderRef ref="JSONUserLevelFileAppender$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBAEventLogsLogger"	additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" />
+			<AppenderRef ref="JSONEventLevelFileAppender$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBAUserEventLogsLogger"	additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" />
+			<AppenderRef ref="JSONUserEventLevelFileAppender$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBAUserHIFLogsLogger"	additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" />
+			<AppenderRef ref="JSONUserHIFLevelFileAppender$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBANAErrorLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" />
+			<AppenderRef ref="JSONRNAErrorFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FGLogger" additivity="true" level="DEBUG" >
+			<AppenderRef ref="JSONFGDebugFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBAConfirmationLogger_$BANK_ID$" additivity="true" level="DEBUG">
+			<AppenderRef ref="JSONRConfirmationFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBADebugLogger_$BANK_ID$" additivity="true"  level="DEBUG">
+			<AppenderRef ref="JSONRDebugFile$BANK_ID$" />
+		</Logger>
+
+		<Logger name="FEBAHostMessageLogger_$BANK_ID$" additivity="true" level="DEBUG" >
+			<AppenderRef ref="JSONRHostMessageFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBANAHostMessageLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="JSONRNAHostMessageFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBARestMessageLogger_$BANK_ID$" additivity="true" level="DEBUG" >
+			<AppenderRef ref="JSONRRestMessageFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBAPerformanceInfoLogger_NA" additivity="true" level="DEBUG">
+			<AppenderRef ref="JSONRPerformanceInfoFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBANAFatalLogger_NA" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" />
+			<AppenderRef ref="JSONRNAFatalFile$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBASetupLogger" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" />
+			<AppenderRef ref="JSONFEBASetupLogsAppender$BANK_ID$" />
+		</Logger>
+		
+		<Logger name="FEBANADebugLogger_NA" level="DEBUG">
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" />
+			<AppenderRef ref="JSONRNADebugFile$BANK_ID$" />
+		</Logger>
+	 	
+	 	<Logger name="FEBAEventsLogger" additivity="true" level="DEBUG" >
+			<AppenderRef ref="ConsoleAppender$BANK_ID$" />
+			<AppenderRef ref="JSONFEBAEventsLogAppender$BANK_ID$" />
+		</Logger>
+		
+		<Root level="debug">
+
+		</Root>
+	</Loggers>
+</Configuration>

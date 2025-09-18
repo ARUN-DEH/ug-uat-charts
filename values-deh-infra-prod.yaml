@@ -1,0 +1,462 @@
+# Copyright (c) 2019 EdgeVerve Systems Limited
+# Author: Joel Mariadsan
+
+
+#################################################################
+# Default values for channels-deployment.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+#################################################################
+version: "11.16"
+
+#################################################################
+#Credentials for Docker registry                                                                                                    
+#################################################################
+#imageCredentials:
+#  registry: 058188331574.dkr.ecr.us-east-1.amazonaws.com 
+#  username: AWS
+#  password: eyJwYXlsb2FkIjoiazE1L1dqRlQ4SjlobENESjFKZDhjZFdYOXRubFM4aG41SC9ib054VEd5TXo3MisxbzJSV0RhcnBka0FBd2gwOUxlb3JwMUVldE5JWlg0dDJXTzZlTjh0Z0dRdFRPdUJVTi8yTDZ4cDRsWHRLZmhoeWVKalNWdGZ2NFROQW9VSW9qMHprbWE2RWI5UXZQZ295cnVFU3FTRDc5VDlXM1A1K3Q5aDEvVm1sVjRQVW1GVUZ2elpCd1pJN1p6OTFxSFZtTWpWTjZCcWRDNFpTNDhWWllxbVFyRlkwNE5HcVI0a0ROdmMrWGRyMXBHVURsY2dSVG03MFRjcGZFWXRLYTZhWjA3V09hZ0pzMTNSSjVpcWpSejZvZ3FLY1ZQMEMya3I2aUkxQmpYUmx3dzBtaFpMOUEwdFF5eU9pd21UdGY4ZENMSStNd0FhaUJ1L3hqR2hnSWVLaWtoWnFRdXdyVFhuSDdXY3BUN3R5c2ZSVTlWemszQ2xNcHpXaDlHMUdYTzROUDRuZjJuNnl5YU9PN1QyUjhEN1FkYm1jNUJxM1NYdk5UU3NFdDZnODdZRjN6UGRHaVBKY3RRVGFPaTFqT0xnMUhyZW9KL25qVndFMVBYeG9QcWczR1BwNnZGb1pIeUZlQmZRdW4vc3pxaHh0anVHaUV3WUtFY2NZdFpFTjRiczhTVEltbEpBSUJOVmpZT3ZtVjB6aWQyekE2K3p3aHRMelBzL0RsSGhxY1g0YUlxU0tsWFVsMjhpU2dwMDhyVnhwb0tONW4yUzZ5VWNMeERGMGFpMmNvcVJXN0x3WHZUNnhzQW9PVjRvNzJReDFheVBDUGtxQjd5azlFL2ttZERMNTZ1Nzg2UVVRaTRndlMybnFFR0YyWmtUbUtKRGJDRGV3K3c0T0hvdG5EdG93T1Z6MUMyS2hJaVV1YjcyYXU5dVpRcG55cGNvWEh6K2hVS2t3SWh3YTlEdzRIWlZkNjR1ZDlMWk9mQTBwcWlhVW5sQkhJeVQxaVVEUW5ZcHdJNmNiMUN2VEt0SitXUmoyclJIbFNxOENUNGRMenRTcUVidWZDOXRnT2ZKUGRjVjVIMFd3aVV6TTNNNThqdmVxMldEODVtcFIwRTdSaUg5aXhwVjRWeUY4enRzT2xlWGNhZlJzSVRGSU1iQm90dE40SzgvaTFjRUdscnhzNGpsRTNIaGlJWGtTZCtjSm5kanZ5TkNrWDB3bGNLdTdQaXZxWW1mS2U1ejNDYTdJSlZTWmdQeWdhUFRZall2blc5UkVxcUhnd2ZzZHFiRWxMcG10OGNmNnhqUHhManJpaEdsU3dXeWhpck5BbEhDZVhoVHh6cFZHL01wS1VqbEFPMmQwWU9UR2ZqQkdtMjZQL2lITTRGb2ZkbVNmRXBJQ0NIWWszcjk4Qmc9PSIsImRhdGFrZXkiOiJBUUVCQUhod20wWWFJU0plUnRKbTVuMUc2dXFlZWtYdW9YWFBlNVVGY2U5UnE4LzE0d0FBQUg0d2ZBWUpLb1pJaHZjTkFRY0dvRzh3YlFJQkFEQm9CZ2txaGtpRzl3MEJCd0V3SGdZSllJWklBV1VEQkFFdU1CRUVESm02dFhXZTFtRzJtVFFrSWdJQkVJQTdjUCsvTXNyd0VpRnFsc1BxNWVMWGtPZEtVRytCMmkrako1RFUzQUlZdlN1Rk9DcFA1bFhtSm52aTJzL3ZBak9UWllpcE50UkYrSTBhZ0VNPSIsInZlcnNpb24iOiIyIiwidHlwZSI6IkRBVEFfS0VZIiwiZXhwaXJhdGlvbiI6MTY4MDExODEzNn0=
+
+#################################################################
+#Global environmental variables                                                                                                    
+#################################################################
+global:
+  env:
+    - name: TZ
+      value: Africa/Kampala
+#Populate below values(line 25-31) for openshift. Populate the values by Referring OpenshiftReadMe.txt
+  serviceAccount: 
+  graylogServiceAccount: 
+  route: 
+    enabled: false
+    tls:
+      enabled: false
+      termination: edge
+      
+# Please refer DEH11.13_ISTIO_Enablement_In_Containerized.docx to fill below details
+  istio:
+    enabled: true
+    hostName: euhorizondeh.eu.evoncloud.com
+    tls:
+      enabled: false
+      mode: ISTIO_MUTUAL
+
+   
+       
+                          
+
+#################################################################
+# Redis chart values                                                                                         
+#################################################################
+redis:
+  name: "redis"
+
+  deploy: true
+
+  # Whether ha should be enabled
+  ha:
+    enabled: false
+    replicaCount: 3
+    masterGroupName: redis-cluster
+    # Corresponds to Configserver property DISTRIBUTED_CACHE_SENTINEL_USER; ACL user creted in Redis for sentinel
+    sentinelACLUser: "sentinel_user"
+    # Corresponds to Configserver property DISTRIBUTED_CACHE_SENTINEL_PASSWORD;
+    sentinelACLUserPassword:  "foobared"
+    # ACL user creted in Redis for replica instances for replication
+    replicaACLUser: "replica_user"
+    replicaACLUserPassword:  "foobared"
+
+  # Corresponds to Configserver property DISTRIBUTED_CACHE_MASTER_USER; ACL user creted in Redis for application
+  masterACLUser: "default"
+
+  # Corresponds to Configserver property DISTRIBUTED_PASSWORD; Password for redis masterACLUser
+  password: "foobared"
+
+  # The image repository details
+  image:
+    #repository: "938049388733.dkr.ecr.eu-west-1.amazonaws.com/imug"
+    repository: "iandm/imug"
+    tag: "1116.redis.25072023"
+    pullPolicy: IfNotPresent
+
+  # Resource requirements for the container
+  resources:
+    limits:
+      cpu: 200m
+      memory: 1500Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 200m
+      memory: 1024Mi
+      ephemeral-storage: 1Gi
+
+  # Whether to enable persistence volume
+  # It needs a provisioner to be enabled in the cluster for 
+  # the corresponding storage class name 
+  redis:
+    port: 6381
+    conf: config/redis.conf
+    persistence:
+      enabled: false
+      storageClassName: "nfs"
+      size: 2Gi
+  
+  sentinel:
+    port: 26381
+    conf: config/sentinel.conf
+    persistence:
+      enabled: false
+      storageClassName: "nfs"
+      size: 2Gi
+
+  certSecrets:
+    - name: certs
+      source: secrets/certs
+      target: /data/certs
+
+  # Whether SSL is enabled on Redis     
+  tls:
+    enabled: false
+    # if the value of mtls is set to true its 2 way TLS with client else its set to false its just 1 way TLS between redis and client app
+    mtls: false
+    
+#################################################################
+# EFK ElasticSearch chart values : TO BE USED WITH EFK STACK FOR TEST PURPOSE ONLY
+#################################################################
+efkelasticsearch:
+  name: es
+  deploy: false
+  service:
+    type: ClusterIP
+
+  image:
+    repository: "058188331574.dkr.ecr.us-east-1.amazonaws.com/elastic"
+    tag: "7.10.1"
+    pullPolicy: IfNotPresent
+
+  initImage:
+    repository: "058188331574.dkr.ecr.us-east-1.amazonaws.com/ubi-init"
+    tag: 8.3
+    pullPolicy: IfNotPresent
+    
+  resources:
+    limits:
+      cpu: 1
+      memory: 2048Mi
+    requests:
+      cpu: 1
+      memory: 2048Mi
+
+  # Whether persistence is enabled for ES node
+  persistence:
+    enabled: false
+    storageClassName: "nfs"
+    size: 2Gi
+
+#################################################################
+# Fluent bit chart values                                                                                       
+#################################################################
+#For installing Fluentbit in your namespace we need to have permission to  "get" "list" "watchâ€� on namespaces for the given namespace
+#dockerInstalledPath: This value is where the Docker installation is. For EV k8s, this value is "/docker/Docker/containers"
+fluent-bit:
+  name: fluent-bit
+
+  deploy: false
+
+  image:
+    repository: "058188331574.dkr.ecr.us-east-1.amazonaws.com/fluent-bit"
+    tag: "1.6.4"
+    pullPolicy: IfNotPresent
+
+  # dockerInstalledPath: This value is where the Docker installation is. For EV k8s, this value is "/docker/Docker/containers"
+  dockerInstalledPath: "/docker/Docker/containers"  
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+      ephemeral-storage: 1Gi
+    # We usually recommend not to specify default resources and to leave this as a conscious
+    # choice for the user. This also increases chances charts run on environments with little
+    # resources, such as Minikube. If you do want to specify resources, uncomment the following
+    # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+    # limits:
+    #   cpu: 100m
+    #   memory: 128Mi
+    # requests:
+    #   cpu: 100m
+    #   memory: 128Mi
+
+#################################################################
+# EFK Kibana chart values : TO BE USED WITH EFK STACK FOR TEST PURPOSE ONLY
+#################################################################
+efkkibana:
+  name: kibana
+  deploy: false
+
+  # The intended replicaCount
+  replicaCount: 1
+
+  # The image repository details
+  image:
+    repository: "058188331574.dkr.ecr.us-east-1.amazonaws.com/kibana"
+    tag: "7.10.1"
+    pullPolicy: IfNotPresent
+
+  # Service type nodeport exposes the service on master and worker node ports
+  service:
+    type: ClusterIP
+
+  # The resource requirements for the container
+  resources:
+    limits:
+      cpu: 250m
+      memory: 1536Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 250m
+      memory: 1536Mi
+      ephemeral-storage: 1Gi
+#################################################################
+# Swagger-UI chart values                                                                                       
+#################################################################
+swagger-ui:
+
+  name: swagger-ui
+# below value should be set to false for production
+  deploy: false 
+
+  # The intended replicaCount
+  replicaCount: 1
+
+  # The image repository details
+  image:
+    repository: "058188331574.dkr.ecr.us-east-1.amazonaws.com/1116deh-swagger-ui"
+    tag: "MR"
+    pullPolicy: IfNotPresent
+
+  # Service type nodeport exposes the service on master and worker node ports
+  service:
+    type: NodePort
+
+  # The resource requirements for the container
+  resources:
+    limits:
+      cpu: 150m
+      memory: 512Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 150m
+      memory: 512Mi
+      ephemeral-storage: 1Gi
+
+#################################################################
+# HAProxy chart values    (use either ha-proxy or nginx or ingress)
+#################################################################
+ha-proxy:
+  name: "ha-proxy"
+  deploy: true
+  #Since HAProxy is depoyed as DaemonsSet it gets deployed on all the worker nodes. 
+  #To resitrict the deployement on only Tagged nodesdeployOnTaggedNodes can be used. 
+  #HAProxy will be deployed on only Tagged Nodes by Cluster Admin (kubectl label node <node_name> tag=haproxy)
+  deployOnTaggedNodes: false
+  nodeTag: haproxy   # This tag can be changed as per the node Tag if Nodes are Tagged
+  # The intended replicaCount
+  replicaCount: 1
+  #The deployment can happen either as DaemonsSet or Deployment
+  #If deployAsDaemonset is true haproxy will be deployed as DS else deployment
+  deployAsDaemonset: false
+  # Service type for different components
+  service:
+    stats:
+      type: ClusterIP
+    ingress:
+      type: LoadBalancer
+  # Image repository details for haproxy
+  haproxyImage:
+    #repository: "938049388733.dkr.ecr.eu-west-1.amazonaws.com/imug"
+    repository: "iandm/imug"
+    tag: "haproxy_2029"
+    pullPolicy: IfNotPresent
+  # The resource requirements for the container
+  resources:
+    limits:
+      cpu: 150m
+      memory: 512Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 150m
+      memory: 512Mi
+      ephemeral-storage: 1Gi
+  # has to be manually modified
+  ports:
+    http: 9090
+    https: 9443
+  tls:
+    # Whether SSL should be enabled
+    enabled: true
+#################################################################
+# Ingress chart values                                                                                       
+#################################################################
+ingress:
+  name: ingress
+  deploy: false
+  ports:
+    http: 9090
+  tls:
+    # Whether TLS Offloading is needed
+    enabled: true
+  hostname: $INGRESSDOMAINNAME$  #Exmaple value for the EV Cluster can be like evcluster-namespacename.com which need to be configured in DNS or /etc/hosts for accessing the domain
+ #################################################################
+# Config-Server chart values                                                                                       
+#################################################################
+configserver:
+
+  name: configserver
+    # The context name for the application
+  contextName: configserver
+# below value should be set to false for production
+  deploy: true
+
+  # The intended replicaCount
+  replicaCount: 1
+
+  # The image repository details
+  image:
+    #repository: "938049388733.dkr.ecr.eu-west-1.amazonaws.com/imug"
+    repository: "iandm/imug"
+    tag: "11.16.configserver.000.PROD.20240118.1"
+    #tag: "11.16.deh.p.000.orpg.ALL.11042023"
+
+    pullPolicy: Always
+
+  # Service type nodeport exposes the service on master and worker node ports
+  service:
+    type: ClusterIP
+
+  ports:
+    http: 8080
+    https: 9443
+
+  tls:
+    # Whether SSL is enabled
+    enabled: false
+    mtls: false # change the value to true if running configserver with mutual TLS
+
+  appConfigurations:
+    - name: serverConf
+      source: config/conf
+      target: /opt/tomcat/conf
+      
+  appSecrets:
+    - name: certs
+      source: secrets/certs
+      target: /opt/tomcat/conf/certs
+
+  # The resource requirements for the container
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 250m
+      memory: 250Mi
+      ephemeral-storage: 1Gi
+
+
+#################################################################
+# NGINX chart values    (use either ha-proxy or nginx or ingress)
+#################################################################
+nginx:
+  name: "nginx"
+  deploy: false
+  #Since HAProxy is depoyed as DaemonsSet it gets deployed on all the worker nodes. 
+  #To resitrict the deployement on only Tagged nodesdeployOnTaggedNodes can be used. 
+  #HAProxy will be deployed on only Tagged Nodes by Cluster Admin (kubectl label node <node_name> tag=haproxy)
+  deployOnTaggedNodes: false
+  nodeTag: haproxy   # This tag can be changed as per the node Tag if Nodes are Tagged
+  # The intended replicaCount
+  replicaCount: 3
+  #The deployment can happen either as DaemonsSet or Deployment
+  #If deployAsDaemonset is true haproxy will be deployed as DS else deployment
+  deployAsDaemonset: false
+  # Service type for different components
+  service:
+    ingress:
+      type: LoadBalancer
+  nginxImage:
+    repository: "058188331574.dkr.ecr.us-east-1.amazonaws.com/nginx"
+    tag: "1.20.1-alpine"
+    pullPolicy: IfNotPresent
+  # The resource requirements for the container
+  resources:
+    limits:
+      cpu: 150m
+      memory: 512Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 150m
+      memory: 512Mi
+      ephemeral-storage: 1Gi
+  ports:
+    http: 8080
+    https: 8443
+  tls:
+    # Whether SSL should be enabled
+    enabled: true
+#################################################################
+# istio chart values    
+#################################################################
+
+istio:
+  deploy: true
+  
+ # Please refer DEH11.13_ISTIO_Enablement_In_Containerized.docx to fill below details 
+  ControlPlane:
+    Name: basic
+    NameSpace: istio-system
+    
+  PeerAuthentication:
+    mtls:
+      mode: PERMISSIVE
+  gateway:
+    ingress:
+      #port: 443
+      #protocol: HTTPS
+      port: 80
+      protocol: HTTP
+    tls:
+     enabled: false
+     mode: SIMPLE
+     privateKeyPath: /etc/istio/ingressgateway-certs/tls.key
+     serverCertificatePath: /etc/istio/ingressgateway-certs/tls.crt
+#################################################################
+# Disabling other components                                                                                      
+#################################################################
+deh:
+  deploy: false
+
+deh-admin:
+  deploy: false
+
+authentication:  
+  deploy: false
+
+limits:
+  deploy: false
+
+directbanking:
+  deploy: false
+
+deh-batch:
+  deploy: false
+      
+oauth:
+  deploy: false
+
+enterprise-consent:
+  deploy: false

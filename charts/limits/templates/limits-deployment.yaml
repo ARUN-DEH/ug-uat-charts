@@ -1,0 +1,250 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:  
+  name: {{ .Values.name }}
+  namespace: {{.Release.Namespace}}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote}}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: {{ .Values.name }}-ms
+    app.kubernetes.io/part-of: deh
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:        
+      annotations:
+{{- if (eq .Values.global.istio.enabled true) }}
+        sidecar.istio.io/inject: "true"
+{{- if (eq .Values.global.istio.tls.enabled true) }}
+        sidecar.istio.io/rewriteAppHTTPProbers: "true"
+{{- end }}
+{{- end }}
+        checksum/config: {{ include (print $.Template.BasePath "/limits-configmap.yaml") . | sha256sum }}
+        checksum/secrets: {{ include (print $.Template.BasePath "/limits-secrets.yaml") . | sha256sum }}
+      labels:
+        app.kubernetes.io/name: {{ .Values.name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+{{- if .Values.global.serviceAccount }}
+      serviceAccount: {{ .Values.global.serviceAccount }}
+{{- end }}
+      securityContext:
+        runAsUser: 10001
+        # runAsUser: 1000
+        runAsGroup: 11001
+        # runAsGroup: 1000
+        fsGroup: 11001
+        # fsGroup: 1000
+        supplementalGroups : [1000]
+      imagePullSecrets:
+      #-  name: test-regcred
+      -  name: docker-registry-secret
+{{- if (eq .Values.global.init_container.enabled true)}}
+      initContainers:
+      - name: init-{{ .Values.name }}
+        image: "{{ .Values.global.init_container.image.repository }}:{{ .Values.global.init_container.image.tag }}"
+        imagePullPolicy: {{ .Values.global.init_container.image.pullPolicy }}
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        command:
+          - /bin/sh
+          - "-c"
+          - |
+            cp -r /opt/limits/ /opt/tmp/limits/
+        volumeMounts:
+{{- $files := .Files }}
+{{- range .Values.appConfigurations}}
+{{- $root := . }}
+{{- $folder := printf "%s/*" .source }}
+{{- range $path, $bytes :=  $files.Glob $folder }}
+        - name: deh-config-volume
+          mountPath: {{ $root.target}}/{{ base $path }}
+          subPath:  {{ base $path }}
+{{- end }}
+{{- end }}
+        - name: tmp
+          mountPath: /opt/tmp
+{{- end }}      
+      containers:
+      - name: {{ .Values.name }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+{{- if (eq .Values.tls.enabled true) }}
+          - containerPort: {{ .Values.ports.https }}
+            name: https
+{{ else }}
+          - containerPort: {{ .Values.ports.http }}
+            name: http
+{{ end }}
+        env:
+        - name: JAVA_OPTS
+          value: {{ .Values.global.configserver.COMMON_JAVA_OPTS }}  -Xms400m -Xmx560m -XX:+UseG1GC -Dconfig.server.service=limits 
+{{- if (eq .Values.global.configserver.tls.mtls false) -}}
+{{- if (eq .Values.global.configserver.tls.enabled false) -}}
+           {{printf " "}}{{ .Values.global.configserver.HTTP_CONFIGSERVER_URL }}
+{{- else -}}
+           {{printf " "}}{{ .Values.global.configserver.HTTPS_CONFIGSERVER_URL }}{{printf " "}}{{ .Values.global.configserver.TLS_JAVA_OPTS }}
+{{- end -}}
+{{- else -}}
+           {{printf " "}}{{ .Values.global.configserver.HTTPS_CONFIGSERVER_URL }}{{printf " "}}{{ .Values.global.configserver.mTLS_JAVA_OPTS }}
+{{- end }}
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: NAMESPACE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: CONTAINER_NAME
+          value: "{{ .Values.name }}"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: SOURCE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name:  MICROSERVICE_HOSTADDRESS
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name:  HEALTH_CHECK_PROTOCOL
+          value: "http"  
+        - name:  HEALTH_CHECK_PORT
+          value: "{{ .Values.ports.http }}"              
+{{- if (eq .Values.tls.enabled true) }}
+        - name:  MICROSERVICE_PORT
+          value: "{{ .Values.ports.https }}"
+{{- else }}
+        - name:  MICROSERVICE_PORT
+          value: "{{ .Values.ports.http }}"
+{{- end }}
+        - name: CONTEXT_NAME
+          value: {{ .Values.contextName }}
+{{- if .Values.env }}
+{{- tpl (toYaml .Values.env) . | nindent 8 }}
+{{- end }}    
+{{- if .Values.global}}
+{{- tpl (toYaml .Values.global.env) . | nindent 8 }}
+{{- end }}
+{{- if (eq .Values.tls.mtls false) }}
+        livenessProbe:
+          httpGet:
+            path: /{{ .Values.contextName }}/health
+{{- if (eq .Values.tls.enabled true) }}
+            port: {{ .Values.ports.https }}
+            scheme: HTTPS
+{{ else }}
+            port: {{ .Values.ports.http }}
+            scheme: HTTP
+{{- end }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 30
+          successThreshold: 1
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /{{ .Values.contextName }}/health
+{{- if (eq .Values.tls.enabled true) }}
+            port: {{ .Values.ports.https }}
+            scheme: HTTPS
+{{ else }}
+            port: {{ .Values.ports.http }}
+            scheme: HTTP
+{{- end }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 30
+          successThreshold: 1 
+          failureThreshold: 3
+{{ else }}
+        livenessProbe:
+          exec:
+            command: ["/bin/sh", "/opt/tomcat/conf/mtls.sh"]
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 30
+          successThreshold: 1 
+          failureThreshold: 3
+        readinessProbe:
+          tcpSocket:
+            port: {{ .Values.ports.https }}
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 30
+          successThreshold: 1 
+          failureThreshold: 3
+{{ end }}
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}  
+{{- if (eq .Values.global.init_container.enabled true)}}
+        command:
+          - /bin/sh
+          - "-c"
+          - |
+            cp -r /opt/tmp/limits/* /opt/
+            sh "/opt/tomcat/bin/start.sh"
+{{ end }}          
+        volumeMounts:
+        # - name: log
+          # mountPath: /opt/log  
+{{- $files := .Files }}
+{{- range .Values.appConfigurations}}
+{{- $root := . }}
+{{- $folder := printf "%s/*" .source }}
+{{- range $path, $bytes :=  $files.Glob $folder }}
+        - name: deh-config-volume
+          mountPath: {{ $root.target}}/{{ base $path }}
+          subPath:  {{ base $path }}
+{{- end }}
+{{- end }}
+{{- $files := .Files }}
+{{- range .Values.appSecrets}}
+{{- $root := . }}
+{{- $folder := printf "%s/*" .source }}
+{{- range $path, $bytes :=  $files.Glob $folder }}
+        - name: deh-secrets-volume
+          mountPath: {{ $root.target}}/{{ base $path }}
+          subPath:  {{ base $path }}
+{{- end }}
+{{- end }}
+{{- if (eq .Values.global.init_container.enabled true)}}
+        - name: tmp
+          mountPath: /opt/tmp
+        - name: log
+          mountPath: /opt/log
+{{- end }}
+      volumes:
+        # - name: log
+          # persistentVolumeClaim:
+            # claimName: ug-mobi-deh-dev-pvc        
+        - name: deh-config-volume
+          configMap:
+            name: {{ .Values.name }}-configmap
+        - name: deh-secrets-volume
+          secret:
+            secretName: {{ .Values.name }}-secrets
+        - name: data
+          emptyDir: {}
+{{- if (eq .Values.global.init_container.enabled true)}}
+        - name: tmp
+        - name: log
+          emptyDir: {}
+{{- end }}          
+{{- end }}

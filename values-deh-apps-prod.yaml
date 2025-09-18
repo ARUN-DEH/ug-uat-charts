@@ -1,0 +1,811 @@
+# Copyright (c) 2019 EdgeVerve Systems Limited
+# Author: Joel Mariadsan
+
+#################################################################
+# Default values for channels-deployment.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+#################################################################
+version: "11.16"
+
+
+#################################################################
+#Credentials for Docker registry                                                                                                    
+#################################################################
+#imageCredentials:
+#  registry: 058188331574.dkr.ecr.us-east-1.amazonaws.com
+#  username: AWS
+#  password: eyJwYXlsb2FkIjoiazE1L1dqRlQ4SjlobENESjFKZDhjZFdYOXRubFM4aG41SC9ib054VEd5TXo3MisxbzJSV0RhcnBka0FBd2gwOUxlb3JwMUVldE5JWlg0dDJXTzZlTjh0Z0dRdFRPdUJVTi8yTDZ4cDRsWHRLZmhoeWVKalNWdGZ2NFROQW9VSW9qMHprbWE2RWI5UXZQZ295cnVFU3FTRDc5VDlXM1A1K3Q5aDEvVm1sVjRQVW1GVUZ2elpCd1pJN1p6OTFxSFZtTWpWTjZCcWRDNFpTNDhWWllxbVFyRlkwNE5HcVI0a0ROdmMrWGRyMXBHVURsY2dSVG03MFRjcGZFWXRLYTZhWjA3V09hZ0pzMTNSSjVpcWpSejZvZ3FLY1ZQMEMya3I2aUkxQmpYUmx3dzBtaFpMOUEwdFF5eU9pd21UdGY4ZENMSStNd0FhaUJ1L3hqR2hnSWVLaWtoWnFRdXdyVFhuSDdXY3BUN3R5c2ZSVTlWemszQ2xNcHpXaDlHMUdYTzROUDRuZjJuNnl5YU9PN1QyUjhEN1FkYm1jNUJxM1NYdk5UU3NFdDZnODdZRjN6UGRHaVBKY3RRVGFPaTFqT0xnMUhyZW9KL25qVndFMVBYeG9QcWczR1BwNnZGb1pIeUZlQmZRdW4vc3pxaHh0anVHaUV3WUtFY2NZdFpFTjRiczhTVEltbEpBSUJOVmpZT3ZtVjB6aWQyekE2K3p3aHRMelBzL0RsSGhxY1g0YUlxU0tsWFVsMjhpU2dwMDhyVnhwb0tONW4yUzZ5VWNMeERGMGFpMmNvcVJXN0x3WHZUNnhzQW9PVjRvNzJReDFheVBDUGtxQjd5azlFL2ttZERMNTZ1Nzg2UVVRaTRndlMybnFFR0YyWmtUbUtKRGJDRGV3K3c0T0hvdG5EdG93T1Z6MUMyS2hJaVV1YjcyYXU5dVpRcG55cGNvWEh6K2hVS2t3SWh3YTlEdzRIWlZkNjR1ZDlMWk9mQTBwcWlhVW5sQkhJeVQxaVVEUW5ZcHdJNmNiMUN2VEt0SitXUmoyclJIbFNxOENUNGRMenRTcUVidWZDOXRnT2ZKUGRjVjVIMFd3aVV6TTNNNThqdmVxMldEODVtcFIwRTdSaUg5aXhwVjRWeUY4enRzT2xlWGNhZlJzSVRGSU1iQm90dE40SzgvaTFjRUdscnhzNGpsRTNIaGlJWGtTZCtjSm5kanZ5TkNrWDB3bGNLdTdQaXZxWW1mS2U1ejNDYTdJSlZTWmdQeWdhUFRZall2blc5UkVxcUhnd2ZzZHFiRWxMcG10   OGNmNnhqUHhManJpaEdsU3dXeWhpck5BbEhDZVhoVHh6cFZHL01wS1VqbEFPMmQwWU9UR2ZqQkdtMjZQL2lITTRGb2ZkbVNmRXBJQ0NIWWszcjk4Qmc9PSIsImRhdGFrZXkiOiJBUUVCQUhod20wWWFJU0plUnRKbTVuMUc2dXFlZWtYdW9YWFBlNVVGY2U5UnE4LzE0d0FBQUg0d2ZBWUpLb1pJaHZjTkFRY0dvRzh3YlFJQkFEQm9CZ2txaGtpRzl3MEJCd0V3SGdZSllJWklBV1VEQkFFdU1CRUVESm02dFhXZTFtRzJtVFFrSWdJQkVJQTdjUCsvTXNyd0VpRnFsc1BxNWVMWGtPZEtVRytCMmkrako1RFUzQUlZdlN1Rk9DcFA1bFhtSm52aTJzL3ZBak9UWllpcE50UkYrSTBhZ0VNPSIsInZlcnNpb24iOiIyIiwidHlwZSI6IkRBVEFfS0VZIiwiZXhwaXJhdGlvbiI6MTY4MDExODEzNn0=
+
+
+#################################################################
+#Global environmental variables                                                                                                    
+#################################################################
+global:
+  env:
+    - name: TZ
+      value: Africa/Kampala
+#Populate below values(line 31-36) for openshift. Populate the values by Referring OpenshiftReadMe.txt
+  serviceAccount: 
+  route: 
+    enabled: false
+    tls:
+      enabled: false
+      termination: edge
+  configserver:
+    COMMON_JAVA_OPTS: -Djava.security.egd=file:/dev/./urandom -Dconfig.server.profile=prod -Dconfig.server.credential.type=basic -Dconfig.server.credential.basic.username=configuser -Dconfig.server.credential.basic.password=B8SBe/GIaIOYWrVVkMXkxw== -Dmode=3 -DzipkinURL="http://10.73.123.238:9412/api/v2/spans" -Dorg.aspectj.weaver.loadtime.configuration=META-INF/aop.xml -Djavax.net.ssl.trustStore=/opt/tomcat/conf/certs/cacerts -Djavax.net.ssl.trustStorePassword=changeit
+    HTTP_CONFIGSERVER_URL: -Dconfig.server.url=http://configserver:8080/configserver 
+    HTTPS_CONFIGSERVER_URL: -Dconfig.server.url=https://configserver:9443/configserver
+    TLS_JAVA_OPTS: -Djavax.net.ssl.trustStore=/opt/tomcat/conf/certs/cacerts.jks -Djavax.net.ssl.trustStorePassword=changeit
+    mTLS_JAVA_OPTS: -Djavax.net.ssl.trustStore=/opt/tomcat/conf/certs/cacerts.jks -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.keyStore=/opt/tomcat/conf/certs/cacerts.jks -Djavax.net.ssl.keyStorePassword=changeit 
+    tls:
+      enabled: false   # This should be enabled if Configserver is running on HTTPS
+      mtls: false # change the value to true if running configserver with mutual TLS
+# Please refer DEH11.16_ISTIO_Enablement_In_Containerized.docx to fill below details
+  istio:
+    enabled: true
+    hostName: euhorizondeh.eu.evoncloud.com
+    tls:
+      enabled: false
+      mode: ISTIO_MUTUAL
+
+  fluentBitSideCar:
+    enabled: false
+    esHost: "es-client"  #Can be any external ES IP as well; es-client:9200 is the one when being installed with product helm chart
+    esPort: 9200
+  init_container:
+    enabled: false
+    image:
+       repository: "$REGISTRY_URL$/$REPOSITORY_NAME$/$UTILITY_IMAGE$"
+       tag: "$UTILITY_TAG$"
+       pullPolicy: Always
+#################################################################
+# DEH chart values                                                                                               
+#################################################################
+deh:
+
+  deploy: true
+
+  # The context path
+  contextName: deh 
+
+  # The intended replica count
+  replicaCount: 1
+
+  # The image repository details
+  image:
+    #repository: "938049388733.dkr.ecr.eu-west-1.amazonaws.com/imug"
+    repository: "iandm/imug"    
+    #tag: "11.16.deh.V14.UG.UAT.20250623.1"
+    #tag: "11.16.deh.V14.UG.UAT.20250627.1"
+    #tag: "11.16.deh.V14.UG.UAT.20250708.4"
+    #tag: "11.16.deh.V14.UG.UAT.20250729.2"  
+    #tag: "11.16.deh.V14.UG.UAT.20250808.1"
+    #tag: "11.16.deh.V14.UG.UAT.20250820.3"  
+    tag: "11.16.deh.V14.UG.UAT.20250904.3"       
+    pullPolicy: IfNotPresent
+
+  # ClusterIP exposes the service in master nodes and worker nodes
+  service:
+    type: ClusterIP
+
+  # The resource requirements for the container
+
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4096Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 1000m
+      memory: 1500Mi
+      ephemeral-storage: 1Gi
+
+  # Mount locations for configurations - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appConfigurations:
+
+    - name: serverConf
+      source: config/conf
+      target: /opt/tomcat/conf
+    - name: hif
+      source: config/extension/hif/config
+      target: /opt/extension/hif/config
+    - name: extension
+      source: config/extension
+      target: /opt/extension
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1110/context
+      target: /opt/extension/hif/host/camel/core1110/context
+    - name: extension_elms
+      source: config/extension/hif/host/camel/elms1113/context
+      target: /opt/extension/hif/host/camel/elms1113/context
+    - name: extension_tfin
+      source: config/extension/hif/host/camel/tfin1111/context
+      target: /opt/extension/hif/host/camel/tfin1111/context
+    - name: extension_vam
+      source: config/extension/hif/host/camel/vam1111/context
+      target: /opt/extension/hif/host/camel/vam1111/context
+    - name: extension_accounts
+      source: config/extension/hif/host/camel/accounts1113/context
+      target: /opt/extension/hif/host/camel/accounts1113/context
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1113/context
+      target: /opt/extension/hif/host/camel/core1113/context
+    - name: extension_cdh
+      source: config/extension/hif/host/camel/cdh1113
+      #source: config/cdh1113
+      target: /opt/extension/hif/host/camel/cdh1113
+      #target: /opt/data/hif/host/camel/cdh1113
+      #target: /opt/extension/hif/host/camel/cdh1112
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1115/context
+      target: /opt/extension/hif/host/camel/core1115/context
+    - name: extension_accounts
+      source: config/extension/hif/host/camel/accounts1115/context
+      target: /opt/extension/hif/host/camel/accounts1115/context  
+    - name: data
+      source: config/data
+      target: /opt/data
+
+  # Mount locations for secrets - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appSecrets:
+    - name: certs
+      source: secrets/certs
+      target: /opt/tomcat/conf/certs
+    - name: security
+      source: secrets/extension/security
+      target: /opt/extension/security
+    - name: batch
+      source: secrets/extension/batch
+      target: /opt/extension/batch
+
+
+      
+
+  # If tls is enabled, SSL will be enabled in port {{ .Values.ports.https }}
+  tls:
+    # Whether SSL is enabled
+    enabled: false
+    mtls: false # change the value to true if running deh with mutual TLS
+
+  ports:
+    http: 9090
+    https: 9443
+
+#################################################################
+# DEH Admin chart values                                                                                               
+#################################################################
+deh-admin:
+
+  deploy: true
+  # The intended replica count for the DEH
+  replicaCount: 1
+
+  # The context path for the DEH
+  contextName: dehadmin
+
+  # The image repository details
+  image:
+    #repository: "938049388733.dkr.ecr.eu-west-1.amazonaws.com/imug"
+    repository: "iandm/imug"
+    #tag: "11.16.dehadmin.000.UG.UAT.20241106.1"
+    #tag: "11.16.dehadmin.V14.UG.UAT.20241220.1"     
+    #tag: "11.16.dehadmin.V14.UG.UAT.20250123.1"   
+    #tag: "11.16.dehadmin.000.UG.PROD.R5.20250323.1"
+    #tag: "11.16.dehadmin.V14.UG.UAT.20250429.2"
+    #tag: "11.16.dehadmin.V14.UG.UAT.20250516.2"
+    #tag: "11.16.dehadmin.V14.UG.UAT.20250625.1"
+    #tag: "11.16.dehadmin.V14.UG.UAT.20250630.1"
+    #tag: "11.16.dehadmin.V14.UG.UAT.20250808.1"
+    tag: "11.16.dehadmin.V14.UG.UAT.20250902.2"
+        
+    pullPolicy: IfNotPresent
+
+  # NodePort exposes the service in master nodes and worker nodes
+  service:
+    type: ClusterIP
+  
+  # The resource requirements for the container
+
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4096Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 1000m
+      memory: 1500Mi
+      ephemeral-storage: 1Gi
+
+  ports:
+    http: 9090
+    https: 9443
+
+  # Mount locations for configurations - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appConfigurations:
+    - name: serverConf
+      source: config/conf
+      target: /opt/tomcat/conf
+    - name: hif
+      source: config/extension/hif/config
+      target: /opt/extension/hif/config
+    - name: extension
+      source: config/extension
+      target: /opt/extension
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1110/context
+      target: /opt/extension/hif/host/camel/core1110/context
+    - name: extension_elms
+      source: config/extension/hif/host/camel/elms1113/context
+      target: /opt/extension/hif/host/camel/elms1113/context
+    - name: extension_tfin
+      source: config/extension/hif/host/camel/tfin1111/context
+      target: /opt/extension/hif/host/camel/tfin1111/context
+    - name: extension_vam
+      source: config/extension/hif/host/camel/vam1111/context
+      target: /opt/extension/hif/host/camel/vam1111/context
+    - name: extension_accounts
+      source: config/extension/hif/host/camel/accounts1113/context
+      target: /opt/extension/hif/host/camel/accounts1113/context
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1113/context
+      target: /opt/extension/hif/host/camel/core1113/context
+    - name: extension_cdh
+      source: config/extension/hif/host/camel/cdh1113
+      #source: config/cdh1113
+      target: /opt/extension/hif/host/camel/cdh1113
+      #target: /opt/data/hif/host/camel/cdh1113
+      #target: /opt/extension/hif/host/camel/cdh1112
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1115/context
+      target: /opt/extension/hif/host/camel/core1115/context
+    - name: extension_accounts
+      source: config/extension/hif/host/camel/accounts1115/context
+      target: /opt/extension/hif/host/camel/accounts1115/context  
+    - name: data
+      source: config/data
+      target: /opt/data
+
+
+
+
+  # Mount locations for secrets - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appSecrets:
+    - name: certs
+      source: secrets/certs
+      target: /opt/tomcat/conf/certs
+    - name: security
+      source: secrets/extension/security
+      target: /opt/extension/security
+    - name: batch
+      source: secrets/extension/batch
+      target: /opt/extension/batch
+
+      
+
+  tls:
+    # Whether SSL is enabled
+    enabled: false
+    mtls: false # change the value to true if running deh-admin with mutual TLS
+
+#################################################################
+# Authentication chart values                                                                                               
+#################################################################
+authentication:
+    
+  deploy: true
+  
+  # The intended replica count
+  replicaCount: 1
+
+  # The context path for the application
+  contextName: auth
+
+  # The image repository details
+  image:
+    #repository: "938049388733.dkr.ecr.eu-west-1.amazonaws.com/imug"
+    repository: "iandm/imug"
+    #tag: "11.16.auth.000.UG.UAT.20241113.1"
+    #tag: "11.16.auth.000.UG.UAT.20241108.0"
+    #tag: "11.16.auth.V14.UG.UAT.20241119.1"
+    #tag: "11.16.auth.V14.UG.UAT.20250408.8"
+    #tag: "11.16.auth.V14.UG.UAT.20250409.3"
+    #tag: "11.16.auth.V14.UG.UAT.20250423.1"
+    #tag: "11.16.auth.V14.UG.UAT.20250612.1"
+    #tag: "11.16.auth.V14.UG.UAT.20250613.1"
+    #tag: "11.16.auth.V14.UG.UAT.20250626.2" -by arun, added new oe to test USSD MESSAGE
+    tag: "11.16.auth.V14.UG.UAT.20250802.1"
+    
+    pullPolicy: IfNotPresent
+
+  # NodePort binds the service to master and worker nodes
+  service:
+    type: ClusterIP
+
+  # The resource requirements for the container    
+  resources:
+    limits:
+      cpu: 700m
+      memory: 2000Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 500m
+      memory: 1200Mi
+      ephemeral-storage: 1Gi
+
+  ports:
+    http: 9090
+    https: 9443
+   
+  # Mount locations for configurations - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appConfigurations:
+    - name: serverConf
+      source: config/conf
+      target: /opt/tomcat/conf
+    - name: hif
+      source: config/extension/hif/config
+      target: /opt/extension/hif/config
+    - name: extension
+      source: config/extension
+      target: /opt/extension
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1110/context
+      target: /opt/extension/hif/host/camel/core1110/context
+    - name: extension_elms
+      source: config/extension/hif/host/camel/elms1111/context
+      target: /opt/extension/hif/host/camel/elms1111/context
+    - name: extension_tfin
+      source: config/extension/hif/host/camel/tfin1111/context
+      target: /opt/extension/hif/host/camel/tfin1111/context
+    - name: extension_vam
+      source: config/extension/hif/host/camel/vam1110/context
+      target: /opt/extension/hif/host/camel/vam1110/context
+    
+
+  
+  # Mount locations for secrets - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appSecrets:
+    - name: certs
+      source: secrets/certs
+      target: /opt/tomcat/conf/certs
+    - name: security
+      source: secrets/extension/security
+      target: /opt/extension/security
+    - name: batch
+      source: secrets/extension/batch
+      target: /opt/extension/batch
+
+  tls:
+    # Whether SSL is enabled
+    enabled: false
+    mtls: false # change the value to true if running authenticationMS with mutual TLS
+
+#################################################################
+# Limits chart values                                                                                               
+#################################################################
+limits:
+  
+  deploy: true
+
+  # The intended replica count
+  replicaCount: 1
+
+  # The context path for the application
+  contextName: limits
+
+  # The image repository details
+  image:
+    #repository: "938049388733.dkr.ecr.eu-west-1.amazonaws.com/imug"
+    repository: "iandm/imug"
+    #tag: "11.16.limits.000.UAT.20240202.1"
+    tag: "11.16.limits.V14.UAT.20241119.3"
+    pullPolicy: IfNotPresent
+
+  # NodePort binds the service to master and worker nodes
+  service:
+    type: ClusterIP
+
+  # The resource requirements for the container
+  resources:
+    limits:
+      cpu: 1500m
+      memory: 1500Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 1000m
+      memory: 1000Mi
+      ephemeral-storage: 1Gi
+
+  # Mount locations for configurations - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appConfigurations:
+    - name: serverConf
+      source: config/conf
+      target: /opt/tomcat/conf
+    - name: hif
+      source: config/extension/hif/config
+      target: /opt/extension/hif/config
+    - name: extension
+      source: config/extension
+      target: /opt/extension
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1110/context
+      target: /opt/extension/hif/host/camel/core1110/context
+    - name: extension_elms
+      source: config/extension/hif/host/camel/elms1111/context
+      target: /opt/extension/hif/host/camel/elms1111/context
+    - name: extension_tfin
+      source: config/extension/hif/host/camel/tfin1111/context
+      target: /opt/extension/hif/host/camel/tfin1111/context
+    - name: extension_vam
+      source: config/extension/hif/host/camel/vam1110/context
+      target: /opt/extension/hif/host/camel/vam1110/context
+      
+  # Mount locations for secrets - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appSecrets:
+    - name: certs
+      source: secrets/certs
+      target: /opt/tomcat/conf/certs
+    - name: security
+      source: secrets/extension/security
+      target: /opt/extension/security
+    - name: batch
+      source: secrets/extension/batch
+      target: /opt/extension/batch
+
+
+  tls:
+    # Whether SSL is enabled
+    enabled: false
+    mtls: false # change the value to true if running limits with mutual TLS
+
+  ports:
+    http: 9090
+    https: 9443
+
+#################################################################
+# Consent platform MS chart values
+#################################################################
+enterprise-consent:
+
+  deploy: false
+
+  # The intended replica count
+  replicaCount: 1
+
+  # The context name for the application
+  contextName: enterprise-consent
+
+  # The image repository details
+  image:
+    repository: "$REGISTRY_URL$/$REPOSITORY_NAME$/$CONSENT_PLATFORM_IMAGE$"
+    tag: "$CONSENT_PLATFORM_TAG$"
+    pullPolicy: Always
+
+  # ClusterIP exposes the service in master and worker nodes
+  service:
+    type: ClusterIP
+
+  # The resource requirements for the container
+  resources:
+    limits:
+      cpu: 600m
+      memory: 1000Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 500m
+      memory: 800Mi
+      ephemeral-storage: 1Gi
+
+  # Mount locations for configurations - the files under the source folder will
+  # be mounted under the target directory as subpaths
+  appConfigurations:
+    - name: serverConf
+      source: config/conf
+      target: /opt/tomcat/conf
+
+  # Mount locations for secrets - the files under the source folder will
+  # be mounted under the target directory as subpaths
+  appSecrets:
+    - name: certs
+      source: secrets/certs
+      target: /opt/tomcat/conf/certs
+  ports:
+    http: 9090
+    https: 9443
+
+  tls:
+    # Whether SSL is enabled
+    enabled: $TLS_ENABLED$
+    mtls: false # change the value to true if running Enterprise consent with mutual TLS
+
+#################################################################
+# Direct Banking chart values                                                                                               
+#################################################################    
+directbanking:
+  
+  deploy: false
+
+  replicaCount: 1
+
+  # The context name for the application
+  contextName: directbanking
+
+  # The image repository details
+  image:
+    repository: "$REGISTRY_URL$/$REPOSITORY_NAME$/$DIRECTBANKING_IMAGE$"
+    tag: "$DIRECTBANKING_TAG$"
+    pullPolicy: Always
+
+  # ClusterIP exposes the service in master and worker nodes
+  service:
+    type: ClusterIP
+
+  # The resource requirements for the container
+  resources:
+    limits:
+      cpu: 600m
+      memory: 1000Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 500m
+      memory: 800Mi
+      ephemeral-storage: 1Gi
+
+  # Mount locations for configurations - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appConfigurations:
+    - name: serverConf
+      source: config/conf
+      target: /opt/tomcat/conf
+    - name: hif
+      source: config/extension/hif/config
+      target: /opt/extension/hif/config
+    - name: extension
+      source: config/extension
+      target: /opt/extension
+      
+  # Mount locations for secrets - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appSecrets:
+    - name: certs
+      source: secrets/certs
+      target: /opt/tomcat/conf/certs
+    - name: security
+      source: secrets/extension/security
+      target: /opt/extension/security
+    - name: batch
+      source: secrets/extension/batch
+      target: /opt/extension/batch
+
+  ports:
+    http: 9090
+    https: 9443
+
+  tls:
+    # Whether SSL is enabled
+    enabled: $TLS_ENABLED$
+    mtls: false # change the value to true if running directbanking with mutual TLS
+
+#################################################################
+# DEH Batch chart values                                                                                               
+#################################################################      
+deh-batch:
+
+  deploy: true
+
+  # The intended replica count
+  replicaCount: 1 
+
+  # The image repository details
+  image:
+    #repository: "938049388733.dkr.ecr.eu-west-1.amazonaws.com/imug"
+    repository: "iandm/imug"
+    # Earlier image
+    # tag: "11.16.dehbatch.000.UG.UAT.20240718.1"
+    #tag: "11.16.dehbatch.V14.UG.UAT.20241119.2"
+    #tag: "11.16.dehbatch.V14.UG.UAT.20250123.1"
+    #tag: "11.16.dehbatch.000.UG.PROD.R5.20250323.1"
+    #tag: "11.16.dehbatch.V14.UG.UAT.20250522.1"
+    #tag: "11.16.dehbatch.V14.UG.UAT.20250614.1"
+    #tag: "11.16.dehbatch.V14.UG.UAT.20250625.1"
+    #tag: "11.16.dehbatch.V14.UG.UAT.20250630.1"
+    #tag: "11.16.dehbatch.V14.UG.UAT.20250808.1"
+    tag: "11.16.dehbatch.V14.UG.UAT.20250902.2"
+        
+    pullPolicy: IfNotPresent
+    
+  # Resource requirements for the container
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2500Mi
+      ephemeral-storage: 5Gi
+    requests:
+      cpu: 700m
+      memory: 1500Mi
+      ephemeral-storage: 4.5Gi
+
+  # Mount locations for configurations - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appConfigurations:
+    - name: hif
+      source: config/extension/hif/config
+      target: /opt/extension/hif/config
+    - name: extension
+      source: config/extension
+      target: /opt/extension
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1110/context
+      target: /opt/extension/hif/host/camel/core1110/context
+    - name: extension_elms
+      source: config/extension/hif/host/camel/elms1113/context
+      target: /opt/extension/hif/host/camel/elms1113/context
+    - name: extension_tfin
+      source: config/extension/hif/host/camel/tfin1111/context
+      target: /opt/extension/hif/host/camel/tfin1111/context
+    - name: extension_vam
+      source: config/extension/hif/host/camel/vam1111/context
+      target: /opt/extension/hif/host/camel/vam1111/context
+    - name: extension_accounts
+      source: config/extension/hif/host/camel/accounts1113/context
+      target: /opt/extension/hif/host/camel/accounts1113/context
+    - name: extension_core
+      source: config/extension/hif/host/camel/core1115/context
+      target: /opt/extension/hif/host/camel/core1115/context
+    - name: extension_accounts
+      source: config/extension/hif/host/camel/accounts1115/context
+      target: /opt/extension/hif/host/camel/accounts1115/context
+      
+  # Mount locations for secrets - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appSecrets:
+    - name: security
+      source: secrets/extension/security
+      target: /opt/extension/security
+    - name: batch
+      source: secrets/extension/batch
+      target: /opt/extension/batch
+    - name: certs
+      source: secrets/certs
+      target: /opt/tomcat/conf/certs
+  # Below details need to be populated if we want to create PVC for deh-batch
+  persistence:
+    enabled: false                 # true/false
+    storageClassName: "nfs"        # Storage class name created for batch job
+    size: 2Gi
+#################################################################
+# OAuth chart values                                                                                               
+#################################################################  
+oauth:
+
+  deploy: true
+
+  # The intended replicaCount 
+  replicaCount: 1
+
+  # The image repository details
+  image:
+    #repository: "938049388733.dkr.ecr.eu-west-1.amazonaws.com/imug"
+    repository: "iandm/imug"
+    tag: "11.16.deh.p.00.orpg.ALL.11042023.imug.prod.oauth.09.v2.0"
+    pullPolicy: IfNotPresent
+
+  # NodePort creates a port binding for the service in master
+  # and the worker nodes  
+  service:
+    type: ClusterIP
+
+  # The resource requirements for the container
+  resources:
+    limits:
+      cpu: 300m
+      memory: 256Mi
+      ephemeral-storage: 1Gi
+    requests:
+      cpu: 300m
+      memory: 256Mi
+      ephemeral-storage: 1Gi
+
+  # specifies whether tls should be enabled
+  tls:
+    enabled: false
+    mtls: false # change the value to true if running oAuth with mutual TLS
+    
+  # Only changes the service port. production.json
+  # has to be manually modified
+  ports:
+    http: 9090
+    https: 9443
+    
+  # Mount locations for configurations - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  appConfigurations:
+    - name: conf
+      source: config/conf
+      target: /tmp/conf
+
+  # Mount locations for secrets - the files under the source folder will 
+  # be mounted under the target directory as subpaths
+  # Place production.json under secrets/conf folder only
+  appSecrets:
+    - name: certs
+      source: secrets/certs
+      target: /opt/oauth/config/certs
+    - name: conf
+      source: secrets/conf
+      target: /opt/oauth/config
+    - name: key
+      source: secrets/key
+      target: /opt/oauth/keys
+    - name: conf_configserver
+      source: secrets/conf/config-server
+      target: /opt/oauth/config/config-server
+
+
+#################################################################
+# helm-test chart values
+# This is not meant for production
+#################################################################  
+helm-test:
+
+  deploy: false
+
+  image:
+    repository: $REGISTRY_URL$/$REPOSITORY_COMMON$/$POSTMAN_IMAGE$
+    tag: $POSTMAN_TAG$
+    pullPolicy: Always
+ 
+  appConfigurations:
+    - name: conf
+      source: config/conf
+      target: /etc/newman/collections
+
+  resources:
+    requests:
+      memory: "64Mi"
+      cpu: "250m"
+    limits:
+      memory: "128Mi"
+      cpu: "500m"
+
+#################################################################
+# Disabling other components                                                                                      
+#################################################################
+
+redis:
+  deploy: false
+
+fluent-bit:  
+  deploy: false
+
+swagger-ui:  
+  deploy: false
+
+ha-proxy:
+  deploy: false
+
+ingress:
+  deploy: false
+
+configserver:
+  deploy: false
+  
+nginx:
+  deploy: false
+
+efkkibana:
+  deploy: false
+
+efkelasticsearch:  
+  deploy: false
+
+istio:
+  deploy: false

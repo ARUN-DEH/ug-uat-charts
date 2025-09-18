@@ -1,0 +1,41 @@
+# Copyright (c)  2020 EdgeVerve Systems Limited
+
+# Default values for channels-deployment.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+version: "11.15"
+
+name: ha-proxy
+
+deploy: true
+
+replicaCount: 1
+
+service:
+  stats:
+    type: ClusterIP
+  ingress:
+    type: LoadBalancer
+
+haproxyImage:
+  repository: ""
+  tag: "2.0.14-alpine"
+  pullPolicy: IfNotPresent
+
+
+resources: {}
+# limits:
+#   cpu: 100m
+#   memory: 128Mi
+# requests:
+#   cpu: 100m
+#   memory: 128Mi
+
+tls:
+  enabled: false
+  
+# Only changes the service port. haproxy_temp.cfg
+# has to be manually modified
+ports:
+  http: 9090
+  https: 9443

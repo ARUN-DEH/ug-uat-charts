@@ -1,0 +1,41 @@
+{{- if (eq .Values.deploy true) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-nginx-entrypoint
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.name }}-nginx-entrypoint
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Values.version | quote }}
+    app.kubernetes.io/managed-by: helm
+    app.kubernetes.io/component: nginx
+data:
+  entrypoint.sh: |-
+    #!/bin/sh
+    export NAMESERVERIP=`cat /etc/resolv.conf |grep nameserver |cut -d ' ' -f 2`
+    cp /tmp/initial/my_default.conf /tmp/my_default.conf
+    sed -i "s/\\\$NAMESERVER\\\$/$NAMESERVERIP/" /tmp/my_default.conf
+    sed -i "s/\\\$NAMESPACE_VAL\\\$/$NAMESPACE/" /tmp/my_default.conf
+    mv /tmp/my_default.conf /etc/nginx/conf.d/my_default.conf
+    if [ -f "/etc/nginx/conf.d/my_default.conf" ]; then
+      nginx -c /etc/nginx/conf.d/my_default.conf -g 'daemon off;'
+      echo "nginx starting"
+    fi
+    initialTime=`stat -c%Z /etc/nginx/conf.d/my_default.conf 2>/dev/null`
+    while true
+    do
+      currentTime=`stat -c%Z /etc/nginx/conf.d/my_default.conf 2>/dev/null`
+      if [ "$initialTime" != "$currentTime" ]; then
+         echo "nginx file modified... sending SIGUSR to reload"
+         initialTime=$currentTime
+         if [ -f "/tmp/nginx.pid" ]; then
+           nginx -c /etc/nginx/conf.d/my_default.conf -g 'daemon off;'
+         else
+           echo "nginx soft reloaded"
+           nginx -s reload
+         fi
+      fi
+      sleep 0.1
+    done
+{{- end -}}

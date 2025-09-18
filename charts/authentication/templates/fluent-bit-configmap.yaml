@@ -1,0 +1,60 @@
+{{- if (eq .Values.deploy true) -}}
+{{- if (eq .Values.global.fluentBitSideCar.enabled true) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-fluentbit-config
+  namespace: {{.Release.Namespace}}
+data:
+  fluent-bit.conf: |
+    [SERVICE]
+        Flush         1
+        Log_Level     debug
+        Daemon        off
+        Parsers_File  parsers.conf
+        HTTP_Server   On
+        HTTP_Listen   0.0.0.0
+        HTTP_Port     2020
+
+    @INCLUDE input.conf
+    @INCLUDE output-elasticsearch.conf
+    @INCLUDE filter-modify.conf
+  input.conf: |        
+    [INPUT]
+        Name              tail
+        Tag               kube.*
+        Path              /opt/log/*/*.json
+        DB               /var/log/flb_kube1.db
+        Path_Key          File
+        Mem_Buf_Limit     50MB
+        Refresh_Interval  10
+        Skip_Long_Lines   Off
+        Buffer_Max_Size   5MB
+        Buffer_Chunk_Size 500k
+        Parser            json
+  filter-modify.conf: |
+    [FILTER]
+        Name    modify
+        Match   kube.*
+        Add sourcetype {{ .Values.name }}
+  output-elasticsearch.conf: |
+    [OUTPUT]
+        Name            es
+        Match           *.*
+        Host            {{ .Values.global.fluentBitSideCar.esHost }}
+        Port            {{ .Values.global.fluentBitSideCar.esPort }}
+        # HTTP_User       ${FLUENT_ELASTICSEARCH_USER}
+        # HTTP_Passwd     ${FLUENT_ELASTICSEARCH_PASSWORD}
+        Replace_Dots    On
+        Retry_Limit     False
+        Logstash_Format On
+        Logstash_Prefix {{.Release.Namespace}}
+
+  parsers.conf: |
+    [PARSER]
+        Name   json
+        Format json
+        Time_Key time
+        Time_Format %d/%b/%Y:%H:%M:%S %z
+{{- end -}}
+{{- end -}}
